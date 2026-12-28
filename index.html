@@ -179,12 +179,24 @@
     }
     [role="tab"][aria-selected="true"] .tab-num { color: var(--accent); }
 
-    .telemetry {
+    .topbar-right {
       justify-self: end;
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      padding: 5px 11px;
+    }
+
+    .unit-seg {
+      height: 28px;
+      grid-auto-columns: 34px;
+    }
+
+    .telemetry {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      height: 28px;
+      padding: 0 11px;
       background: var(--surface);
       border: 1px solid var(--border);
       font-family: var(--font-mono);
@@ -831,9 +843,15 @@
         </button>
       </div>
 
-      <div class="telemetry" id="global-telemetry">
-        <span class="dot" id="tel-dot"></span>
-        <span id="tel-text">Loading...</span>
+      <div class="topbar-right">
+        <div class="seg unit-seg" id="unit-seg" role="group" aria-label="Unit System">
+          <button type="button" class="is-active" data-unit="US">US</button>
+          <button type="button" data-unit="SI">SI</button>
+        </div>
+        <div class="telemetry" id="global-telemetry">
+          <span class="dot" id="tel-dot"></span>
+          <span id="tel-text">Loading...</span>
+        </div>
       </div>
     </div>
   </header>
@@ -943,12 +961,12 @@
               <input type="number" id="db-amb" value="25" min="5" max="45" step="1" />
             </div>
             <div class="field">
-              <label for="db-rho-soil"><span>Soil &rho;</span><span class="unit">K&middot;m/W</span></label>
-              <input type="number" id="db-rho-soil" value="0.90" min="0.40" max="2.00" step="0.05" />
+              <label for="db-rho-soil"><span>Soil &rho;</span><span class="unit" id="db-rho-soil-unit">&deg;C&middot;cm/W</span></label>
+              <input type="number" id="db-rho-soil" value="90" min="40" max="200" step="5" />
             </div>
             <div class="field">
-              <label for="db-rho-conc"><span>Concrete &rho;</span><span class="unit">K&middot;m/W</span></label>
-              <input type="number" id="db-rho-conc" value="0.65" min="0.45" max="1.40" step="0.05" />
+              <label for="db-rho-conc"><span>Concrete &rho;</span><span class="unit" id="db-rho-conc-unit">&deg;C&middot;cm/W</span></label>
+              <input type="number" id="db-rho-conc" value="65" min="45" max="140" step="5" />
             </div>
             <div class="field">
               <label for="db-lf"><span>Load Factor</span><span class="unit" id="db-mu-val">&mu;=1.00</span></label>
@@ -1040,7 +1058,7 @@
                   <th>Self &Delta;T</th>
                   <th>Mutual &Delta;T</th>
                   <th>Rated Amps</th>
-                  <th>R + jX (&Omega;/kft)</th>
+                  <th id="db-imp-th">R + jX (&Omega;/kft)</th>
                 </tr>
               </thead>
               <tbody id="db-table-body"></tbody>
@@ -1126,22 +1144,22 @@
               <input type="number" id="cy-amb" value="20" min="5" max="45" step="1" />
             </div>
             <div class="field">
-              <label for="cy-rho-conc"><span>Concrete &rho;</span><span class="unit">K&middot;m/W</span></label>
-              <input type="number" id="cy-rho-conc" value="0.70" min="0.45" max="1.40" step="0.05" />
+              <label for="cy-rho-conc"><span>Concrete &rho;</span><span class="unit" id="cy-rho-conc-unit">&deg;C&middot;cm/W</span></label>
+              <input type="number" id="cy-rho-conc" value="70" min="45" max="140" step="5" />
             </div>
           </div>
         </div>
 
         <div class="rail-sec">
-          <div class="sec-head"><span>Soil Range (Moist to Dry)</span><span id="cy-box-cm">70..120 &deg;C&middot;cm/W</span></div>
+          <div class="sec-head"><span>Soil Range (Moist to Dry)</span><span id="cy-box-cm">0.70..1.20 K&middot;m/W</span></div>
           <div class="ctrl-grid">
             <div class="field">
-              <label for="cy-rho-min"><span>&rho; Min (Moist)</span><span class="unit">K&middot;m/W</span></label>
-              <input type="number" id="cy-rho-min" value="0.70" min="0.40" max="1.80" step="0.05" />
+              <label for="cy-rho-min"><span>&rho; Min (Moist)</span><span class="unit" id="cy-rho-min-unit">&deg;C&middot;cm/W</span></label>
+              <input type="number" id="cy-rho-min" value="70" min="40" max="180" step="5" />
             </div>
             <div class="field">
-              <label for="cy-rho-max"><span>&rho; Max (Dry)</span><span class="unit">K&middot;m/W</span></label>
-              <input type="number" id="cy-rho-max" value="1.20" min="0.50" max="2.20" step="0.05" />
+              <label for="cy-rho-max"><span>&rho; Max (Dry)</span><span class="unit" id="cy-rho-max-unit">&deg;C&middot;cm/W</span></label>
+              <input type="number" id="cy-rho-max" value="120" min="50" max="220" step="5" />
             </div>
             <div class="field">
               <label for="cy-d-min"><span>&delta; Min</span><span class="unit">&times;10&#8315;&#8311; m&sup2;/s</span></label>
@@ -1503,6 +1521,22 @@ const panels = [document.getElementById("panel-duct"), document.getElementById("
 let activeTabIdx = 0;
 let dbDirty = true;
 let cyDirty = true;
+let unitSys = "US"; // "US" (in, ft, C*cm/W, Ohm/kft) or "SI" (m, K*m/W, Ohm/km)
+
+const IN_PER_M = 39.37007874015748;
+const FT_PER_M = 3.280839895013123;
+
+function fmtRhoPrimary(rhoKm) {
+  return unitSys === "US"
+    ? `${Math.round(rhoKm * 100)} \u00B0C\u00B7cm/W`
+    : `${rhoKm.toFixed(2)} K\u00B7m/W`;
+}
+
+function fmtRhoDual(rhoKm) {
+  return unitSys === "US"
+    ? `${Math.round(rhoKm * 100)} \u00B0C\u00B7cm/W (${rhoKm.toFixed(2)} K\u00B7m/W)`
+    : `${rhoKm.toFixed(2)} K\u00B7m/W (${Math.round(rhoKm * 100)} \u00B0C\u00B7cm/W)`;
+}
 
 function syncTelemetryBadge() {
   if (activeTabIdx === 0 && dbState.lastSolution && dbState.lastSolution.status !== "INFEASIBLE") {
@@ -1744,6 +1778,61 @@ function setHoveredCircuit(cid) {
   });
 }
 
+function syncDbInputsFromState() {
+  const isUs = unitSys === "US";
+  const ductSpec = CONDUIT_BY_KEY.get(dbState.conduit) || CONDUIT_BY_KEY.get("4");
+  const minSpM = Math.max(0.14, Math.ceil((ductSpec.odIn * 0.0254 + 0.038) * 100) / 100);
+
+  document.getElementById("db-rows").value = String(dbState.rows);
+  document.getElementById("db-cols").value = String(dbState.cols);
+  document.getElementById("db-amb").value = String(Math.round(dbState.amb));
+  document.getElementById("db-lf").value = dbState.lf.toFixed(2);
+  document.getElementById("db-tmax").value = String(dbState.tmax);
+  document.getElementById("db-cable-size").value = dbState.cableSize;
+  document.getElementById("db-conduit").value = dbState.conduit;
+
+  const spEl = document.getElementById("db-spacing");
+  const dpEl = document.getElementById("db-depth");
+  const rsEl = document.getElementById("db-rho-soil");
+  const rcEl = document.getElementById("db-rho-conc");
+
+  if (isUs) {
+    spEl.min = (minSpM * IN_PER_M).toFixed(2);
+    spEl.max = "21.65";
+    spEl.step = "0.25";
+    spEl.value = (dbState.spacing * IN_PER_M).toFixed(2);
+
+    dpEl.min = "1.65";
+    dpEl.max = "8.20";
+    dpEl.step = "0.10";
+    dpEl.value = (dbState.depth * FT_PER_M).toFixed(2);
+
+    rsEl.min = "40"; rsEl.max = "200"; rsEl.step = "5";
+    rsEl.value = String(Math.round(dbState.rhoSoil * 100));
+    rcEl.min = "45"; rcEl.max = "140"; rcEl.step = "5";
+    rcEl.value = String(Math.round(dbState.rhoConc * 100));
+  } else {
+    spEl.min = minSpM.toFixed(2);
+    spEl.max = "0.55";
+    spEl.step = "0.01";
+    spEl.value = dbState.spacing.toFixed(2);
+
+    dpEl.min = "0.50";
+    dpEl.max = "2.50";
+    dpEl.step = "0.05";
+    dpEl.value = dbState.depth.toFixed(2);
+
+    rsEl.min = "0.40"; rsEl.max = "2.00"; rsEl.step = "0.05";
+    rsEl.value = dbState.rhoSoil.toFixed(2);
+    rcEl.min = "0.45"; rcEl.max = "1.40"; rcEl.step = "0.05";
+    rcEl.value = dbState.rhoConc.toFixed(2);
+  }
+
+  document.getElementById("db-rho-soil-unit").textContent = isUs ? "\u00B0C\u00B7cm/W" : "K\u00B7m/W";
+  document.getElementById("db-rho-conc-unit").textContent = isUs ? "\u00B0C\u00B7cm/W" : "K\u00B7m/W";
+  document.getElementById("db-imp-th").textContent = isUs ? "R + jX (\u03A9/kft)" : "R + jX (\u03A9/km)";
+}
+
 function loadDbPreset(key) {
   const p = DB_PRESETS[key];
   dbState.activePreset = key;
@@ -1763,17 +1852,7 @@ function loadDbPreset(key) {
   dbState.feeders = p.feeders.map(f => ({ id: f.id, amps: f.amps, sizeKey: f.sizeKey || p.cableSize }));
   dbState.forbiddenSlots = new Set(p.forbidden);
 
-  document.getElementById("db-rows").value = String(p.rows);
-  document.getElementById("db-cols").value = String(p.cols);
-  document.getElementById("db-spacing").value = p.spacing.toFixed(2);
-  document.getElementById("db-depth").value = p.depth.toFixed(2);
-  document.getElementById("db-amb").value = String(p.amb);
-  document.getElementById("db-rho-soil").value = p.rhoSoil.toFixed(2);
-  document.getElementById("db-rho-conc").value = p.rhoConc.toFixed(2);
-  document.getElementById("db-lf").value = p.lf.toFixed(2);
-  document.getElementById("db-tmax").value = String(p.tmax);
-  document.getElementById("db-cable-size").value = p.cableSize;
-  document.getElementById("db-conduit").value = p.conduit;
+  syncDbInputsFromState();
 
   document.querySelectorAll("#db-mat-seg button").forEach(b => {
     b.classList.toggle("is-active", b.dataset.mat === p.material);
@@ -1909,27 +1988,47 @@ document.getElementById("db-cable-size").addEventListener("change", (e) => {
   renderDuctBank();
 });
 
-function readDbControls(clampDom) {
+function readDbControl(changedId, clampDom) {
+  const isUs = unitSys === "US";
   dbState.rows = Number(document.getElementById("db-rows").value);
   dbState.cols = Number(document.getElementById("db-cols").value);
   dbState.conduit = document.getElementById("db-conduit").value || "4";
-  const ductSpec = CONDUIT_BY_KEY.get(dbState.conduit) || CONDUIT_BY_KEY.get("4");
-  const minSpacing = Math.max(0.14, Math.ceil((ductSpec.odIn * 0.0254 + 0.038) * 100) / 100);
+  dbState.tmax = Number(document.getElementById("db-tmax").value) || 90;
 
-  const clampField = (id, min, max, fallback, digits) => {
+  const ductSpec = CONDUIT_BY_KEY.get(dbState.conduit) || CONDUIT_BY_KEY.get("4");
+  const minSpacingM = Math.max(0.14, Math.ceil((ductSpec.odIn * 0.0254 + 0.038) * 100) / 100);
+  if (dbState.spacing < minSpacingM) {
+    dbState.spacing = minSpacingM;
+    const spEl = document.getElementById("db-spacing");
+    spEl.value = isUs ? (minSpacingM * IN_PER_M).toFixed(2) : minSpacingM.toFixed(2);
+  }
+
+  const clampScaled = (id, scale, minSi, maxSi, fallbackSi, digits) => {
     const el = document.getElementById(id);
     const raw = Number(el.value);
-    const v = Number.isFinite(raw) && el.value !== "" ? Math.min(max, Math.max(min, raw)) : fallback;
-    if (clampDom) el.value = digits > 0 ? v.toFixed(digits) : String(Math.round(v));
-    return v;
+    const vSi = Number.isFinite(raw) && el.value !== ""
+      ? Math.min(maxSi, Math.max(minSi, raw / scale))
+      : fallbackSi;
+    if (clampDom) {
+      const disp = vSi * scale;
+      el.value = digits > 0 ? disp.toFixed(digits) : String(Math.round(disp));
+    }
+    return vSi;
   };
-  dbState.spacing = clampField("db-spacing", minSpacing, 0.55, Math.max(minSpacing, dbState.spacing), 2);
-  dbState.depth = clampField("db-depth", 0.50, 2.50, dbState.depth, 2);
-  dbState.amb = clampField("db-amb", 5, 45, dbState.amb, 0);
-  dbState.rhoSoil = clampField("db-rho-soil", 0.40, 2.00, dbState.rhoSoil, 2);
-  dbState.rhoConc = clampField("db-rho-conc", 0.45, 1.40, dbState.rhoConc, 2);
-  dbState.lf = clampField("db-lf", 0.25, 1.00, dbState.lf, 2);
-  dbState.tmax = Number(document.getElementById("db-tmax").value) || 90;
+
+  if (changedId === "db-spacing") {
+    dbState.spacing = clampScaled("db-spacing", isUs ? IN_PER_M : 1.0, minSpacingM, 0.55, dbState.spacing, 2);
+  } else if (changedId === "db-depth") {
+    dbState.depth = clampScaled("db-depth", isUs ? FT_PER_M : 1.0, 0.50, 2.50, dbState.depth, 2);
+  } else if (changedId === "db-amb") {
+    dbState.amb = clampScaled("db-amb", 1.0, 5, 45, dbState.amb, 0);
+  } else if (changedId === "db-rho-soil") {
+    dbState.rhoSoil = clampScaled("db-rho-soil", isUs ? 100.0 : 1.0, 0.40, 2.00, dbState.rhoSoil, isUs ? 0 : 2);
+  } else if (changedId === "db-rho-conc") {
+    dbState.rhoConc = clampScaled("db-rho-conc", isUs ? 100.0 : 1.0, 0.45, 1.40, dbState.rhoConc, isUs ? 0 : 2);
+  } else if (changedId === "db-lf") {
+    dbState.lf = clampScaled("db-lf", 1.0, 0.25, 1.00, dbState.lf, 2);
+  }
 
   for (const sid of Array.from(dbState.forbiddenSlots)) {
     const m = /^R(\d+)C(\d+)$/.exec(sid);
@@ -1949,13 +2048,13 @@ function readDbControls(clampDom) {
   const isSelect = el.tagName === "SELECT";
   el.addEventListener("input", () => {
     clearDbPresetActive();
-    readDbControls(false);
+    readDbControl(id, false);
     if (isSelect) renderDuctBank(); else scheduleDbSolve();
   });
   if (!isSelect) {
     el.addEventListener("change", () => {
       clearDbPresetActive();
-      readDbControls(true);
+      readDbControl(id, true);
       renderDuctBank();
     });
   }
@@ -2149,19 +2248,29 @@ function drawCrossSectionSvg(problem, reportList) {
   const topSlotY = sy(dbState.depth);
   const coverM = Math.max(0.0, env.center_depth_m - 0.5 * env.height_m);
   const brkY = 0.5 * (gradeY + by1);
+  const isUs = unitSys === "US";
+  const gradeTxt = isUs
+    ? `Grade y = 0.0 ft (Cover ${(coverM * FT_PER_M).toFixed(2)} ft / ${(coverM * IN_PER_M).toFixed(1)} in &middot; Ambient ${problem.ambient_temp_c}&deg;C)`
+    : `Grade y = 0.00 m (Cover ${coverM.toFixed(2)} m / ${(coverM * FT_PER_M).toFixed(1)} ft &middot; Ambient ${problem.ambient_temp_c}&deg;C)`;
+  const r1Txt = isUs
+    ? `R1=${(dbState.depth * FT_PER_M).toFixed(2)}ft`
+    : `R1=${dbState.depth.toFixed(2)}m`;
+  const concTxt = isUs
+    ? `Concrete ${(env.width_m * IN_PER_M).toFixed(1)} &times; ${(env.height_m * IN_PER_M).toFixed(1)} in (&rho;_c = ${Math.round(env.rho_concrete_km_per_w * 100)}, &rho;_soil = ${Math.round(problem.rho_soil_km_per_w * 100)} &deg;C&middot;cm/W)`
+    : `Concrete ${env.width_m.toFixed(2)} &times; ${env.height_m.toFixed(2)} m (&rho;_c = ${env.rho_concrete_km_per_w.toFixed(2)}, &rho;_soil = ${problem.rho_soil_km_per_w.toFixed(2)} K&middot;m/W)`;
 
   return `
     <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Underground duct bank cross-section">
       <line x1="${plotL - 12}" y1="${gradeY}" x2="${plotR}" y2="${gradeY}" stroke="#86868b" stroke-width="1.2" />
       ${hatches}
-      <text x="${plotR}" y="${gradeY - 7}" text-anchor="end" fill="#6e6e73" font-family="var(--font-sans)" font-size="9.5">Grade y = 0.00 m (Cover ${coverM.toFixed(2)} m &middot; Ambient ${problem.ambient_temp_c}&deg;C)</text>
+      <text x="${plotR}" y="${gradeY - 7}" text-anchor="end" fill="#6e6e73" font-family="var(--font-sans)" font-size="9.5">${gradeTxt}</text>
 
       <line x1="56" y1="${gradeY}" x2="56" y2="${(brkY - 4).toFixed(1)}" stroke="#aeaeb2" stroke-width="1" />
       <path d="M 51 ${(brkY - 2).toFixed(1)} L 61 ${(brkY - 6).toFixed(1)} M 51 ${(brkY + 3).toFixed(1)} L 61 ${(brkY - 1).toFixed(1)}" stroke="#86868b" stroke-width="1" fill="none" />
       <line x1="56" y1="${(brkY + 3).toFixed(1)}" x2="56" y2="${topSlotY.toFixed(1)}" stroke="#aeaeb2" stroke-width="1" />
       <line x1="50" y1="${gradeY}" x2="62" y2="${gradeY}" stroke="#86868b" stroke-width="1" />
       <line x1="50" y1="${topSlotY.toFixed(1)}" x2="66" y2="${topSlotY.toFixed(1)}" stroke="#86868b" stroke-width="1" stroke-dasharray="2 2" />
-      <text x="47" y="${(topSlotY + 3).toFixed(1)}" text-anchor="end" fill="#515154" font-family="var(--font-sans)" font-weight="500" font-size="9.0">R1=${dbState.depth.toFixed(2)}m</text>
+      <text x="47" y="${(topSlotY + 3).toFixed(1)}" text-anchor="end" fill="#515154" font-family="var(--font-sans)" font-weight="500" font-size="8.8">${r1Txt}</text>
 
       <rect x="${bx1.toFixed(1)}" y="${by1.toFixed(1)}" width="${(bx2 - bx1).toFixed(1)}" height="${(by2 - by1).toFixed(1)}"
             fill="#f5f5f7" stroke="#c7c7cf" stroke-width="1.3" />
@@ -2171,7 +2280,7 @@ function drawCrossSectionSvg(problem, reportList) {
                M ${(bx2 - 5).toFixed(1)} ${by2.toFixed(1)} H ${(bx2 + 4).toFixed(1)} M ${bx2.toFixed(1)} ${(by2 - 5).toFixed(1)} V ${(by2 + 4).toFixed(1)}"
             stroke="#86868b" stroke-width="1" fill="none" />
       ${axisLabels}
-      <text x="${xMidPx.toFixed(1)}" y="${(by2 + 15).toFixed(1)}" text-anchor="middle" fill="#6e6e73" font-family="var(--font-mono)" font-size="8.8">Concrete ${env.width_m.toFixed(2)} &times; ${env.height_m.toFixed(2)} m (&rho;_c = ${env.rho_concrete_km_per_w.toFixed(2)}, &rho;_soil = ${problem.rho_soil_km_per_w.toFixed(2)} K&middot;m/W)</text>
+      <text x="${xMidPx.toFixed(1)}" y="${(by2 + 15).toFixed(1)}" text-anchor="middle" fill="#6e6e73" font-family="var(--font-mono)" font-size="8.8">${concTxt}</text>
 
       ${circles}
     </svg>`;
@@ -2295,6 +2404,9 @@ function applyDuctBankSolution(prob, sol, seq) {
       ? sp.rDc20OhmPerM * (1.0 + sp.alpha20 * (r.conductor_temp_c - 20.0)) * (1.0 + sp.skinProximityYc) * 304.8
       : 0.0;
     const x1Kft = sp ? sp.x1OhmPerKft : 0.0;
+    const impScale = unitSys === "US" ? 1.0 : FT_PER_M;
+    const rAcDisp = rAcKft * impScale;
+    const x1Disp = x1Kft * impScale;
     return `
       <tr data-cid="${r.circuit_id}">
         <td><strong>${r.circuit_id}</strong></td>
@@ -2307,7 +2419,7 @@ function applyDuctBankSolution(prob, sol, seq) {
         <td>+${r.self_temp_rise_c.toFixed(2)} K</td>
         <td>+${r.mutual_temp_rise_c.toFixed(2)} K</td>
         <td>${r.rated_ampacity_a.toFixed(1)} A</td>
-        <td>${rAcKft.toFixed(4)} + j${x1Kft.toFixed(4)}</td>
+        <td>${rAcDisp.toFixed(4)} + j${x1Disp.toFixed(4)}</td>
       </tr>`;
   }).join("");
 
@@ -2328,12 +2440,21 @@ function renderDuctBank() {
 
   const env = probFast.concrete_envelope;
   const coverM = Math.max(0.0, env.center_depth_m - 0.5 * env.height_m);
-  document.getElementById("db-spacing-in").textContent = `${(dbState.spacing * 39.3701).toFixed(1)} in`;
-  document.getElementById("db-depth-ft").textContent = `Cover ${(coverM * 3.28084).toFixed(1)} ft`;
-  document.getElementById("db-rho-cm").textContent = `${Math.round(dbState.rhoSoil * 100)} \u00B0C\u00B7cm/W`;
+  const isUs = unitSys === "US";
+  document.getElementById("db-imp-th").textContent = isUs ? "R + jX (\u03A9/kft)" : "R + jX (\u03A9/km)";
+  document.getElementById("db-spacing-in").textContent = isUs
+    ? `in (${dbState.spacing.toFixed(2)} m)`
+    : `m (${(dbState.spacing * IN_PER_M).toFixed(1)} in)`;
+  document.getElementById("db-depth-ft").textContent = isUs
+    ? `ft \u00B7 Cover ${(coverM * FT_PER_M).toFixed(1)} ft`
+    : `m \u00B7 Cover ${coverM.toFixed(2)} m`;
+  document.getElementById("db-rho-cm").textContent = isUs
+    ? `${dbState.rhoSoil.toFixed(2)} K\u00B7m/W`
+    : `${Math.round(dbState.rhoSoil * 100)} \u00B0C\u00B7cm/W`;
   document.getElementById("db-mu-val").textContent = `\u03BC=${neherMcGrathLossFactor(dbState.lf).toFixed(2)}`;
-  document.getElementById("db-dim-readout").textContent =
-    `${env.width_m.toFixed(2)} \u00D7 ${env.height_m.toFixed(2)} m`;
+  document.getElementById("db-dim-readout").textContent = isUs
+    ? `${(env.width_m * IN_PER_M).toFixed(1)}\u00D7${(env.height_m * IN_PER_M).toFixed(1)} in (${env.width_m.toFixed(2)}\u00D7${env.height_m.toFixed(2)} m)`
+    : `${env.width_m.toFixed(2)}\u00D7${env.height_m.toFixed(2)} m (${(env.width_m * IN_PER_M).toFixed(1)}\u00D7${(env.height_m * IN_PER_M).toFixed(1)} in)`;
 
   const uniqueSizes = Array.from(new Set(dbState.feeders.map(f => f.sizeKey || dbState.cableSize)));
   const defCab = CABLE_BY_KEY.get(dbState.cableSize) || CABLE_BY_KEY.get("500");
@@ -2510,14 +2631,35 @@ function clearCyPresetActive() {
 }
 
 function syncCyDomFromState() {
+  const isUs = unitSys === "US";
   document.getElementById("cy-depth").value = String(cyState.depth);
   document.getElementById("cy-amb").value = String(cyState.amb);
   document.getElementById("cy-tmax").value = String(cyState.tmax);
   document.getElementById("cy-cable-size").value = cyState.cableSize;
   document.getElementById("cy-conduit").value = cyState.conduit;
-  document.getElementById("cy-rho-conc").value = cyState.rhoConc.toFixed(2);
-  document.getElementById("cy-rho-min").value = cyState.rhoMin.toFixed(2);
-  document.getElementById("cy-rho-max").value = cyState.rhoMax.toFixed(2);
+
+  const rcEl = document.getElementById("cy-rho-conc");
+  const rMinEl = document.getElementById("cy-rho-min");
+  const rMaxEl = document.getElementById("cy-rho-max");
+  if (isUs) {
+    rcEl.min = "45"; rcEl.max = "140"; rcEl.step = "5";
+    rcEl.value = String(Math.round(cyState.rhoConc * 100));
+    rMinEl.min = "30"; rMinEl.max = "220"; rMinEl.step = "5";
+    rMinEl.value = String(Math.round(cyState.rhoMin * 100));
+    rMaxEl.min = "30"; rMaxEl.max = "250"; rMaxEl.step = "5";
+    rMaxEl.value = String(Math.round(cyState.rhoMax * 100));
+  } else {
+    rcEl.min = "0.45"; rcEl.max = "1.40"; rcEl.step = "0.05";
+    rcEl.value = cyState.rhoConc.toFixed(2);
+    rMinEl.min = "0.30"; rMinEl.max = "2.20"; rMinEl.step = "0.05";
+    rMinEl.value = cyState.rhoMin.toFixed(2);
+    rMaxEl.min = "0.30"; rMaxEl.max = "2.50"; rMaxEl.step = "0.05";
+    rMaxEl.value = cyState.rhoMax.toFixed(2);
+  }
+  document.getElementById("cy-rho-conc-unit").textContent = isUs ? "\u00B0C\u00B7cm/W" : "K\u00B7m/W";
+  document.getElementById("cy-rho-min-unit").textContent = isUs ? "\u00B0C\u00B7cm/W" : "K\u00B7m/W";
+  document.getElementById("cy-rho-max-unit").textContent = isUs ? "\u00B0C\u00B7cm/W" : "K\u00B7m/W";
+
   document.getElementById("cy-d-min").value = cyState.dMin.toFixed(1);
   document.getElementById("cy-d-max").value = cyState.dMax.toFixed(1);
   document.querySelectorAll("#cy-mat-seg button").forEach(b => {
@@ -2865,38 +3007,58 @@ function scheduleCyclicRender(fast) {
   cySettleTimer = setTimeout(() => renderCyclic(false), 85);
 }
 
-function readCyControls(clampDom) {
+function readCyControl(changedId, clampDom) {
+  const isUs = unitSys === "US";
+  const rhoScale = isUs ? 100.0 : 1.0;
   cyState.depth = Number(document.getElementById("cy-depth").value) || 0.90;
   cyState.conduit = document.getElementById("cy-conduit").value || "4";
   cyState.tmax = Number(document.getElementById("cy-tmax").value) || 90;
 
-  const parseNum = (id, min, max, fallback) => {
+  const parseScaled = (id, scale, minSi, maxSi, fallbackSi, digits) => {
     const el = document.getElementById(id);
     const raw = Number(el.value);
-    return Number.isFinite(raw) && el.value !== "" ? Math.min(max, Math.max(min, raw)) : fallback;
+    const vSi = Number.isFinite(raw) && el.value !== ""
+      ? Math.min(maxSi, Math.max(minSi, raw / scale))
+      : fallbackSi;
+    if (clampDom) {
+      const disp = vSi * scale;
+      el.value = digits > 0 ? disp.toFixed(digits) : String(Math.round(disp));
+    }
+    return vSi;
   };
 
-  cyState.amb = parseNum("cy-amb", 5, 45, cyState.amb);
-  cyState.rhoConc = parseNum("cy-rho-conc", 0.40, 1.50, cyState.rhoConc);
-  let rMin = parseNum("cy-rho-min", 0.30, 2.20, cyState.rhoMin);
-  let rMax = parseNum("cy-rho-max", 0.30, 2.50, cyState.rhoMax);
-  if (rMax < rMin) rMax = rMin;
-  let dMin = parseNum("cy-d-min", 1.0, 12.0, cyState.dMin);
-  let dMax = parseNum("cy-d-max", 1.0, 14.0, cyState.dMax);
-  if (dMax < dMin) dMax = dMin;
-
-  cyState.rhoMin = rMin;
-  cyState.rhoMax = rMax;
-  cyState.dMin = dMin;
-  cyState.dMax = dMax;
-
-  if (clampDom) {
-    document.getElementById("cy-amb").value = String(Math.round(cyState.amb));
-    document.getElementById("cy-rho-conc").value = cyState.rhoConc.toFixed(2);
-    document.getElementById("cy-rho-min").value = rMin.toFixed(2);
-    document.getElementById("cy-rho-max").value = rMax.toFixed(2);
-    document.getElementById("cy-d-min").value = dMin.toFixed(1);
-    document.getElementById("cy-d-max").value = dMax.toFixed(1);
+  if (changedId === "cy-amb") {
+    cyState.amb = parseScaled("cy-amb", 1.0, 5, 45, cyState.amb, 0);
+  } else if (changedId === "cy-rho-conc") {
+    cyState.rhoConc = parseScaled("cy-rho-conc", rhoScale, 0.40, 1.50, cyState.rhoConc, isUs ? 0 : 2);
+  } else if (changedId === "cy-rho-min" || changedId === "cy-rho-max") {
+    let rMin = changedId === "cy-rho-min"
+      ? parseScaled("cy-rho-min", rhoScale, 0.30, 2.20, cyState.rhoMin, isUs ? 0 : 2)
+      : cyState.rhoMin;
+    let rMax = changedId === "cy-rho-max"
+      ? parseScaled("cy-rho-max", rhoScale, 0.30, 2.50, cyState.rhoMax, isUs ? 0 : 2)
+      : cyState.rhoMax;
+    if (rMax < rMin) {
+      if (changedId === "cy-rho-min") rMax = rMin; else rMin = rMax;
+    }
+    cyState.rhoMin = rMin;
+    cyState.rhoMax = rMax;
+    if (clampDom) {
+      document.getElementById("cy-rho-min").value = isUs ? String(Math.round(rMin * 100)) : rMin.toFixed(2);
+      document.getElementById("cy-rho-max").value = isUs ? String(Math.round(rMax * 100)) : rMax.toFixed(2);
+    }
+  } else if (changedId === "cy-d-min" || changedId === "cy-d-max") {
+    let dMin = changedId === "cy-d-min" ? parseScaled("cy-d-min", 1.0, 1.0, 12.0, cyState.dMin, 1) : cyState.dMin;
+    let dMax = changedId === "cy-d-max" ? parseScaled("cy-d-max", 1.0, 1.0, 14.0, cyState.dMax, 1) : cyState.dMax;
+    if (dMax < dMin) {
+      if (changedId === "cy-d-min") dMax = dMin; else dMin = dMax;
+    }
+    cyState.dMin = dMin;
+    cyState.dMax = dMax;
+    if (clampDom) {
+      document.getElementById("cy-d-min").value = dMin.toFixed(1);
+      document.getElementById("cy-d-max").value = dMax.toFixed(1);
+    }
   }
 }
 
@@ -2906,13 +3068,13 @@ function readCyControls(clampDom) {
   const isSelect = el.tagName === "SELECT";
   el.addEventListener("input", () => {
     clearCyPresetActive();
-    readCyControls(false);
+    readCyControl(id, false);
     scheduleCyclicRender(isRange || !isSelect);
   });
   if (!isRange && !isSelect) {
     el.addEventListener("change", () => {
       clearCyPresetActive();
-      readCyControls(true);
+      readCyControl(id, true);
       renderCyclic(false);
     });
   }
@@ -3019,7 +3181,7 @@ function renderCyclicSizingStrip() {
   const stSub = document.getElementById("cy-sz-steady-sub");
   if (minSteadyCab) {
     stMain.textContent = `${minSteadyCab.label} ${mat}`;
-    stSub.textContent = `Steady ${minSteadyCab.tempC.toFixed(1)}\u00B0C \u2264 ${cyState.tmax}\u00B0C at \u03C1=${cyState.rhoMax.toFixed(2)}`;
+    stSub.textContent = `Steady ${minSteadyCab.tempC.toFixed(1)}\u00B0C \u2264 ${cyState.tmax}\u00B0C at \u03C1=${fmtRhoPrimary(cyState.rhoMax)}`;
   } else if (minSteadyThermalOnly) {
     stMain.textContent = `${minSteadyThermalOnly.label} ${mat}`;
     stSub.textContent = `Steady ${minSteadyThermalOnly.tempC.toFixed(1)}\u00B0C (upsize ${cyState.conduit}" duct for \u226440% fill)`;
@@ -3043,7 +3205,7 @@ function renderCyclicSizingStrip() {
       ? "Upsize Duct"
       : (saved > 0 ? `Saves ${saved} size${saved > 1 ? "s" : ""}` : "IEC 60853-2");
     cySub.textContent = minCyclicCab
-      ? `Peak ${cyPick.tempC.toFixed(1)}\u00B0C at \u03C1=${cyState.rhoMax.toFixed(2)}`
+      ? `Peak ${cyPick.tempC.toFixed(1)}\u00B0C at \u03C1=${fmtRhoPrimary(cyState.rhoMax)}`
       : `Peak ${cyPick.tempC.toFixed(1)}\u00B0C (>40% fill in ${cyState.conduit}" duct)`;
   } else {
     cyMain.textContent = `Parallel sets req.`;
@@ -3233,10 +3395,12 @@ function drawDepthParadoxSvg() {
     grid += `<line x1="${padL}" y1="${py}" x2="${W - padR}" y2="${py}" stroke="#efeff4" stroke-width="1" />`;
     grid += `<text x="${padL - 7}" y="${(Number(py) + 3.5).toFixed(1)}" text-anchor="end" fill="#86868b" font-family="var(--font-sans)" font-size="10">${yv}&deg;</text>`;
   }
+  const isUs = unitSys === "US";
   for (const dv of [0.5, 1.0, 1.5, 2.0, 2.5]) {
     const px = sx(dv).toFixed(1);
+    const dLbl = isUs ? `${(dv * FT_PER_M).toFixed(1)}ft` : `${dv.toFixed(1)}m`;
     grid += `<line x1="${px}" y1="${padT}" x2="${px}" y2="${H - padB}" stroke="#f2f2f7" stroke-width="1" />`;
-    grid += `<text x="${px}" y="${H - 11}" text-anchor="middle" fill="#86868b" font-family="var(--font-sans)" font-size="10">${dv.toFixed(1)}m</text>`;
+    grid += `<text x="${px}" y="${H - 11}" text-anchor="middle" fill="#86868b" font-family="var(--font-sans)" font-size="10">${dLbl}</text>`;
   }
 
   const sPoly = steadyPts.map(([d, t]) => `${sx(d).toFixed(1)},${sy(t).toFixed(1)}`).join(" ");
@@ -3256,6 +3420,9 @@ function drawDepthParadoxSvg() {
 
   cyState.lastDepthSeries = { W, H, padL, padR, padT, padB, pw, ph, yMin, yMax, depths, steadyPts, cyclicPts };
 
+  const depthTagTxt = isUs
+    ? `y = ${(cyState.depth * FT_PER_M).toFixed(2)} ft`
+    : `y = ${cyState.depth.toFixed(2)} m`;
   return `
     <svg viewBox="0 0 ${W} ${H}" id="svg-depth-plot" style="cursor:ew-resize;" role="img" aria-label="Peak conductor temperature versus burial depth (click or drag to set depth)">
       ${grid}
@@ -3269,7 +3436,7 @@ function drawDepthParadoxSvg() {
       <polyline points="${cPoly}" fill="none" stroke="#0071e3" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round" />
 
       <text class="halo" x="${padL + 7}" y="${limEndLblY.toFixed(1)}" fill="#d70015" font-family="var(--font-sans)" font-weight="600" font-size="9.5">Limit ${cyState.tmax}&deg;C</text>
-      <text class="halo" id="cy-depth-xtag" x="${depthTagX.toFixed(1)}" y="${padT - 7}" text-anchor="middle" fill="#0071e3" font-family="var(--font-mono)" font-weight="600" font-size="9">y = ${cyState.depth.toFixed(2)} m</text>
+      <text class="halo" id="cy-depth-xtag" x="${depthTagX.toFixed(1)}" y="${padT - 7}" text-anchor="middle" fill="#0071e3" font-family="var(--font-mono)" font-weight="600" font-size="9">${depthTagTxt}</text>
       <text class="halo" x="${W - padR - 7}" y="${stEndLblY.toFixed(1)}" text-anchor="end" fill="#515154" font-family="var(--font-sans)" font-weight="500" font-size="9.5">Continuous (LF = 1.0)</text>
       <text class="halo" x="${W - padR - 7}" y="${cycLblY.toFixed(1)}" text-anchor="end" fill="#0071e3" font-family="var(--font-sans)" font-weight="600" font-size="9.5">Cyclic Peak</text>
     </svg>`;
@@ -3279,11 +3446,15 @@ function renderCyclic(fastPreview = false) {
   if (!fastPreview) cyDirty = false;
   const prob = buildCyProblem(undefined, fastPreview ? 8 : 16);
   const env = prob.concrete_envelope;
-  const coverFt = (Math.max(0.0, env.center_depth_m - 0.5 * env.height_m) * 3.28084).toFixed(1);
-  document.getElementById("cy-depth-lbl").textContent =
-    `${cyState.depth.toFixed(2)} m (Cover ${coverFt} ft)`;
-  document.getElementById("cy-box-cm").textContent =
-    `${Math.round(cyState.rhoMin * 100)}..${Math.round(cyState.rhoMax * 100)} \u00B0C\u00B7cm/W`;
+  const coverM = Math.max(0.0, env.center_depth_m - 0.5 * env.height_m);
+  const coverFt = (coverM * FT_PER_M).toFixed(1);
+  const isUs = unitSys === "US";
+  document.getElementById("cy-depth-lbl").textContent = isUs
+    ? `${(cyState.depth * FT_PER_M).toFixed(2)} ft / ${cyState.depth.toFixed(2)} m (Cover ${coverFt} ft)`
+    : `${cyState.depth.toFixed(2)} m / ${(cyState.depth * FT_PER_M).toFixed(1)} ft (Cover ${coverM.toFixed(2)} m)`;
+  document.getElementById("cy-box-cm").textContent = isUs
+    ? `${cyState.rhoMin.toFixed(2)}..${cyState.rhoMax.toFixed(2)} K\u00B7m/W`
+    : `${Math.round(cyState.rhoMin * 100)}..${Math.round(cyState.rhoMax * 100)} \u00B0C\u00B7cm/W`;
 
   const maxFill = Math.max(...cyState.lastSpecs.map(s => s.fillPct), 0);
   const cyFillEl = document.getElementById("cy-fill-badge");
@@ -3321,14 +3492,15 @@ function renderCyclic(fastPreview = false) {
   document.getElementById("cy-kpi-corner").textContent =
     `${settleDaysMin.toFixed(0)}..${settleDaysMax.toFixed(0)} d`;
   document.getElementById("cy-kpi-err").textContent =
-    `t \u2248 2L\u00B2/\u03B4 \u00B7 dry \u03C1 = ${rep.worst_case_corner.rho_soil_km_per_w.toFixed(2)} K\u00B7m/W`;
+    `t \u2248 2L\u00B2/\u03B4 \u00B7 dry \u03C1 = ${fmtRhoDual(rep.worst_case_corner.rho_soil_km_per_w)}`;
 
   document.getElementById("cy-tau-readout").textContent =
     `Settling: ${settleDaysMin.toFixed(0)}..${settleDaysMax.toFixed(0)} days`;
   document.getElementById("cy-hover-readout").textContent = "Moist to dry soil band";
 
-  document.getElementById("cy-perf-meta").textContent =
-    `IEC 60853-2 \u00B7 \u03C1 = ${cyState.rhoMin.toFixed(2)}..${cyState.rhoMax.toFixed(2)} K\u00B7m/W`;
+  document.getElementById("cy-perf-meta").textContent = isUs
+    ? `IEC 60853-2 \u00B7 \u03C1 = ${Math.round(cyState.rhoMin * 100)}..${Math.round(cyState.rhoMax * 100)} \u00B0C\u00B7cm/W (${cyState.rhoMin.toFixed(2)}..${cyState.rhoMax.toFixed(2)} K\u00B7m/W)`
+    : `IEC 60853-2 \u00B7 \u03C1 = ${cyState.rhoMin.toFixed(2)}..${cyState.rhoMax.toFixed(2)} K\u00B7m/W (${Math.round(cyState.rhoMin * 100)}..${Math.round(cyState.rhoMax * 100)} \u00B0C\u00B7cm/W)`;
 
   if (activeTabIdx === 1) {
     document.getElementById("tel-dot").className = `dot ${rep.certified_safe ? "" : "bad"}`;
@@ -3350,7 +3522,9 @@ function renderCyclic(fastPreview = false) {
     if (ln) { ln.setAttribute("x1", cx.toFixed(1)); ln.setAttribute("x2", cx.toFixed(1)); }
     if (tg) {
       tg.setAttribute("x", Math.min(ds.W - ds.padR - 28, Math.max(ds.padL + 28, cx)).toFixed(1));
-      tg.textContent = `y = ${cyState.depth.toFixed(2)} m`;
+      tg.textContent = isUs
+        ? `y = ${(cyState.depth * FT_PER_M).toFixed(2)} ft`
+        : `y = ${cyState.depth.toFixed(2)} m`;
     }
   }
 
@@ -3368,7 +3542,7 @@ function renderCyclic(fastPreview = false) {
       <tr data-cy-row="${k}" style="cursor:pointer;" class="${k === cyState.activeCircuitIdx ? "is-hi" : ""}">
         <td><strong>${r.circuit_id}</strong></td>
         <td class="left">${sp ? `${sp.sizeLabel} ${sp.material}` : "--"}</td>
-        <td class="left">${r.slot_id} (y=${prob.slots[k].y_depth_m.toFixed(2)}m)</td>
+        <td class="left">${r.slot_id} (y=${isUs ? (prob.slots[k].y_depth_m * FT_PER_M).toFixed(1) + "ft" : prob.slots[k].y_depth_m.toFixed(2) + "m"})</td>
         <td>${peakA.toFixed(0)} A</td>
         <td>${lf.toFixed(2)}</td>
         <td>${sAmps.toFixed(0)} A</td>
@@ -3614,6 +3788,28 @@ function bindDepthScrub() {
     if (scrubbing) { scrubbing = false; renderCyclic(false); }
   });
 }
+
+function setUnitSystem(nextUnit) {
+  if (nextUnit !== "US" && nextUnit !== "SI") return;
+  if (unitSys === nextUnit) return;
+  unitSys = nextUnit;
+  document.querySelectorAll("#unit-seg button").forEach(b => {
+    b.classList.toggle("is-active", b.dataset.unit === unitSys);
+  });
+  syncDbInputsFromState();
+  syncCyDomFromState();
+  dbDirty = true;
+  cyDirty = true;
+  if (activeTabIdx === 0) {
+    renderDuctBank();
+  } else {
+    renderCyclic(false);
+  }
+}
+
+document.querySelectorAll("#unit-seg button").forEach(btn => {
+  btn.addEventListener("click", () => setUnitSystem(btn.dataset.unit));
+});
 
 function bootThermalWorkbench() {
   initDbWorkerPool();
