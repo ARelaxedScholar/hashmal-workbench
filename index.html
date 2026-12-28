@@ -928,27 +928,32 @@
             <div class="field">
               <label for="db-rows"><span>Rows</span></label>
               <select id="db-rows">
+                <option value="1">1</option>
                 <option value="2">2</option>
                 <option value="3" selected>3</option>
                 <option value="4">4</option>
+                <option value="5">5</option>
+                <option value="6">6</option>
               </select>
             </div>
             <div class="field">
               <label for="db-cols"><span>Columns</span></label>
               <select id="db-cols">
+                <option value="1">1</option>
                 <option value="2">2</option>
                 <option value="3">3</option>
                 <option value="4" selected>4</option>
                 <option value="5">5</option>
+                <option value="6">6</option>
               </select>
             </div>
             <div class="field">
               <label for="db-spacing"><span>C-C Spacing</span><span class="unit" id="db-spacing-in">7.9 in</span></label>
-              <input type="number" id="db-spacing" value="0.20" min="0.14" max="0.55" step="0.01" />
+              <input type="number" id="db-spacing" value="0.20" min="0.07" max="10.00" step="0.01" />
             </div>
             <div class="field">
               <label for="db-depth"><span>R1 Duct Depth</span><span class="unit" id="db-depth-ft">Cover 2.5 ft</span></label>
-              <input type="number" id="db-depth" value="0.90" min="0.50" max="2.50" step="0.05" />
+              <input type="number" id="db-depth" value="0.90" min="0.16" max="100.00" step="0.05" />
             </div>
           </div>
         </div>
@@ -958,19 +963,19 @@
           <div class="ctrl-grid">
             <div class="field">
               <label for="db-amb"><span>Earth Ambient</span><span class="unit">&deg;C</span></label>
-              <input type="number" id="db-amb" value="25" min="5" max="45" step="1" />
+              <input type="number" id="db-amb" value="25" min="-30" max="80" step="1" />
             </div>
             <div class="field">
               <label for="db-rho-soil"><span>Soil &rho;</span><span class="unit" id="db-rho-soil-unit">&deg;C&middot;cm/W</span></label>
-              <input type="number" id="db-rho-soil" value="90" min="40" max="200" step="5" />
+              <input type="number" id="db-rho-soil" value="90" min="10" max="1000" step="5" />
             </div>
             <div class="field">
               <label for="db-rho-conc"><span>Concrete &rho;</span><span class="unit" id="db-rho-conc-unit">&deg;C&middot;cm/W</span></label>
-              <input type="number" id="db-rho-conc" value="65" min="45" max="140" step="5" />
+              <input type="number" id="db-rho-conc" value="65" min="10" max="1000" step="5" />
             </div>
             <div class="field">
               <label for="db-lf"><span>Load Factor</span><span class="unit" id="db-mu-val">&mu;=1.00</span></label>
-              <input type="number" id="db-lf" value="1.00" min="0.25" max="1.00" step="0.05" />
+              <input type="number" id="db-lf" value="1.00" min="0.05" max="1.00" step="0.05" />
             </div>
             <div class="field span-2">
               <label><span>Optimization Objective</span></label>
@@ -1136,16 +1141,19 @@
               </select>
             </div>
             <div class="field span-2">
-              <label for="cy-depth"><span>R1 Duct Depth (y)</span><span id="cy-depth-lbl">0.91 m (3.0 ft)</span></label>
-              <input type="range" id="cy-depth" min="0.50" max="2.50" step="0.05" value="0.91" />
+              <label for="cy-depth-num"><span>R1 Duct Depth (y)</span><span class="unit" id="cy-depth-lbl">2.95 ft / 0.90 m (Cover 2.5 ft)</span></label>
+              <div style="display:grid; grid-template-columns: 102px 1fr; align-items:center; gap:9px;">
+                <input type="number" id="cy-depth-num" value="2.95" min="0.53" max="328.00" step="0.25" aria-label="R1 duct burial depth" />
+                <input type="range" id="cy-depth" min="0.16" max="6.00" step="0.05" value="0.90" aria-label="Quick burial depth slider" />
+              </div>
             </div>
             <div class="field">
               <label for="cy-amb"><span>Earth Ambient</span><span class="unit">&deg;C</span></label>
-              <input type="number" id="cy-amb" value="20" min="5" max="45" step="1" />
+              <input type="number" id="cy-amb" value="20" min="-30" max="80" step="1" />
             </div>
             <div class="field">
               <label for="cy-rho-conc"><span>Concrete &rho;</span><span class="unit" id="cy-rho-conc-unit">&deg;C&middot;cm/W</span></label>
-              <input type="number" id="cy-rho-conc" value="70" min="45" max="140" step="5" />
+              <input type="number" id="cy-rho-conc" value="70" min="10" max="1000" step="5" />
             </div>
           </div>
         </div>
@@ -1155,19 +1163,19 @@
           <div class="ctrl-grid">
             <div class="field">
               <label for="cy-rho-min"><span>&rho; Min (Moist)</span><span class="unit" id="cy-rho-min-unit">&deg;C&middot;cm/W</span></label>
-              <input type="number" id="cy-rho-min" value="70" min="40" max="180" step="5" />
+              <input type="number" id="cy-rho-min" value="70" min="10" max="1000" step="5" />
             </div>
             <div class="field">
               <label for="cy-rho-max"><span>&rho; Max (Dry)</span><span class="unit" id="cy-rho-max-unit">&deg;C&middot;cm/W</span></label>
-              <input type="number" id="cy-rho-max" value="120" min="50" max="220" step="5" />
+              <input type="number" id="cy-rho-max" value="120" min="10" max="1000" step="5" />
             </div>
             <div class="field">
               <label for="cy-d-min"><span>&delta; Min</span><span class="unit">&times;10&#8315;&#8311; m&sup2;/s</span></label>
-              <input type="number" id="cy-d-min" value="3.5" min="1.5" max="10.0" step="0.5" />
+              <input type="number" id="cy-d-min" value="3.5" min="0.5" max="50.0" step="0.5" />
             </div>
             <div class="field">
               <label for="cy-d-max"><span>&delta; Max</span><span class="unit">&times;10&#8315;&#8311; m&sup2;/s</span></label>
-              <input type="number" id="cy-d-max" value="7.5" min="2.0" max="12.0" step="0.5" />
+              <input type="number" id="cy-d-max" value="7.5" min="0.5" max="50.0" step="0.5" />
             </div>
           </div>
         </div>
@@ -1181,7 +1189,7 @@
           <div class="ctrl-grid" style="margin-bottom:8px;">
             <div class="field">
               <label for="cy-peak-amps"><span>Circuit Peak</span><span class="unit">Amps</span></label>
-              <input type="number" id="cy-peak-amps" value="380" min="10" max="2000" step="5" />
+              <input type="number" id="cy-peak-amps" value="380" min="1" max="25000" step="5" />
             </div>
             <div class="field">
               <label><span>Daily Duty</span><span class="unit" id="cy-lf-readout">LF 0.31</span></label>
@@ -1330,7 +1338,7 @@
         </div>
         <div class="field" id="cy-csv-v-wrap" hidden>
           <label for="cy-csv-volt"><span>Circuit Voltage</span><span class="unit">V</span></label>
-          <input type="number" id="cy-csv-volt" value="480" min="48" max="69000" step="10" />
+          <input type="number" id="cy-csv-volt" value="480" min="12" max="500000" step="10" />
         </div>
         <div class="field" id="cy-csv-ph-wrap" hidden>
           <label for="cy-csv-phase"><span>System</span></label>
@@ -1525,6 +1533,21 @@ let unitSys = "US"; // "US" (in, ft, C*cm/W, Ohm/kft) or "SI" (m, K*m/W, Ohm/km)
 
 const IN_PER_M = 39.37007874015748;
 const FT_PER_M = 3.280839895013123;
+const MAX_SPACING_M = 10.0;
+const MAX_DEPTH_M = 100.0;
+
+function minConduitSpacingM(conduitKey) {
+  const ductSpec = CONDUIT_BY_KEY.get(conduitKey) || CONDUIT_BY_KEY.get("4");
+  // Physical non-overlap only: conduit OD + 0.25 in (6.35 mm) spacer clearance, rounded up to 0.01 m
+  return Math.ceil((ductSpec.odIn * 0.0254 + 0.00635) * 100) / 100;
+}
+
+function minDepthForConduitM(conduitKey) {
+  const ductSpec = CONDUIT_BY_KEY.get(conduitKey) || CONDUIT_BY_KEY.get("4");
+  const rOut = 0.5 * ductSpec.odIn * 0.0254;
+  // Physical grade boundary only: top of 3 in (0.0762 m) concrete encasement stays >= 0.02 m below grade y = 0
+  return Math.ceil((rOut + 0.0762 + 0.02) * 100) / 100;
+}
 
 function fmtRhoPrimary(rhoKm) {
   return unitSys === "US"
@@ -1780,8 +1803,8 @@ function setHoveredCircuit(cid) {
 
 function syncDbInputsFromState() {
   const isUs = unitSys === "US";
-  const ductSpec = CONDUIT_BY_KEY.get(dbState.conduit) || CONDUIT_BY_KEY.get("4");
-  const minSpM = Math.max(0.14, Math.ceil((ductSpec.odIn * 0.0254 + 0.038) * 100) / 100);
+  const minSpM = minConduitSpacingM(dbState.conduit);
+  const minDpM = minDepthForConduitM(dbState.conduit);
 
   document.getElementById("db-rows").value = String(dbState.rows);
   document.getElementById("db-cols").value = String(dbState.cols);
@@ -1797,34 +1820,34 @@ function syncDbInputsFromState() {
   const rcEl = document.getElementById("db-rho-conc");
 
   if (isUs) {
-    spEl.min = (minSpM * IN_PER_M).toFixed(2);
-    spEl.max = "21.65";
+    spEl.min = (Math.ceil(minSpM * IN_PER_M * 100) / 100).toFixed(2);
+    spEl.max = (MAX_SPACING_M * IN_PER_M).toFixed(2);
     spEl.step = "0.25";
     spEl.value = (dbState.spacing * IN_PER_M).toFixed(2);
 
-    dpEl.min = "1.65";
-    dpEl.max = "8.20";
-    dpEl.step = "0.10";
+    dpEl.min = (Math.ceil(minDpM * FT_PER_M * 100) / 100).toFixed(2);
+    dpEl.max = (MAX_DEPTH_M * FT_PER_M).toFixed(2);
+    dpEl.step = "0.25";
     dpEl.value = (dbState.depth * FT_PER_M).toFixed(2);
 
-    rsEl.min = "40"; rsEl.max = "200"; rsEl.step = "5";
+    rsEl.min = "10"; rsEl.max = "1000"; rsEl.step = "5";
     rsEl.value = String(Math.round(dbState.rhoSoil * 100));
-    rcEl.min = "45"; rcEl.max = "140"; rcEl.step = "5";
+    rcEl.min = "10"; rcEl.max = "1000"; rcEl.step = "5";
     rcEl.value = String(Math.round(dbState.rhoConc * 100));
   } else {
     spEl.min = minSpM.toFixed(2);
-    spEl.max = "0.55";
+    spEl.max = MAX_SPACING_M.toFixed(2);
     spEl.step = "0.01";
     spEl.value = dbState.spacing.toFixed(2);
 
-    dpEl.min = "0.50";
-    dpEl.max = "2.50";
+    dpEl.min = minDpM.toFixed(2);
+    dpEl.max = MAX_DEPTH_M.toFixed(2);
     dpEl.step = "0.05";
     dpEl.value = dbState.depth.toFixed(2);
 
-    rsEl.min = "0.40"; rsEl.max = "2.00"; rsEl.step = "0.05";
+    rsEl.min = "0.10"; rsEl.max = "10.00"; rsEl.step = "0.05";
     rsEl.value = dbState.rhoSoil.toFixed(2);
-    rcEl.min = "0.45"; rcEl.max = "1.40"; rcEl.step = "0.05";
+    rcEl.min = "0.10"; rcEl.max = "10.00"; rcEl.step = "0.05";
     rcEl.value = dbState.rhoConc.toFixed(2);
   }
 
@@ -1887,7 +1910,7 @@ function renderFeederList() {
     <div class="feeder-row" data-cid="${f.id}">
       <span class="feeder-id">${f.id}</span>
       <select data-f-sz="${idx}" aria-label="${f.id} conductor size">${sizeOptionsHtml(f.sizeKey || dbState.cableSize)}</select>
-      <input type="number" min="10" max="1600" step="5" value="${f.amps}" data-f-idx="${idx}" aria-label="${f.id} load current in Amps" />
+      <input type="number" min="1" max="25000" step="5" value="${f.amps}" data-f-idx="${idx}" aria-label="${f.id} load current in Amps" />
       <span class="feeder-unit">A</span>
       <button type="button" class="icon-btn" data-f-del="${idx}" aria-label="Remove ${f.id}">&times;</button>
     </div>
@@ -1912,14 +1935,14 @@ function renderFeederList() {
       const i = Number(inp.dataset.fIdx);
       const parsed = Number(inp.value);
       if (Number.isFinite(parsed) && parsed >= 0) {
-        dbState.feeders[i].amps = Math.min(2000, parsed);
+        dbState.feeders[i].amps = Math.min(25000, parsed);
         clearDbPresetActive();
         scheduleDbSolve();
       }
     });
     inp.addEventListener("change", () => {
       const i = Number(inp.dataset.fIdx);
-      const clamped = Math.max(10, Math.min(1600, Math.round(Number(inp.value) || 300)));
+      const clamped = Math.max(1, Math.min(25000, Math.round(Number(inp.value) || 300)));
       dbState.feeders[i].amps = clamped;
       inp.value = String(clamped);
       clearDbPresetActive();
@@ -1990,17 +2013,24 @@ document.getElementById("db-cable-size").addEventListener("change", (e) => {
 
 function readDbControl(changedId, clampDom) {
   const isUs = unitSys === "US";
-  dbState.rows = Number(document.getElementById("db-rows").value);
-  dbState.cols = Number(document.getElementById("db-cols").value);
+  dbState.rows = Math.max(1, Math.min(6, Number(document.getElementById("db-rows").value) || 3));
+  dbState.cols = Math.max(1, Math.min(6, Number(document.getElementById("db-cols").value) || 4));
   dbState.conduit = document.getElementById("db-conduit").value || "4";
   dbState.tmax = Number(document.getElementById("db-tmax").value) || 90;
 
-  const ductSpec = CONDUIT_BY_KEY.get(dbState.conduit) || CONDUIT_BY_KEY.get("4");
-  const minSpacingM = Math.max(0.14, Math.ceil((ductSpec.odIn * 0.0254 + 0.038) * 100) / 100);
+  const minSpacingM = minConduitSpacingM(dbState.conduit);
+  const minDepthM = minDepthForConduitM(dbState.conduit);
+  const spEl = document.getElementById("db-spacing");
+  const dpEl = document.getElementById("db-depth");
+  spEl.min = isUs ? (Math.ceil(minSpacingM * IN_PER_M * 100) / 100).toFixed(2) : minSpacingM.toFixed(2);
+  dpEl.min = isUs ? (Math.ceil(minDepthM * FT_PER_M * 100) / 100).toFixed(2) : minDepthM.toFixed(2);
   if (dbState.spacing < minSpacingM) {
     dbState.spacing = minSpacingM;
-    const spEl = document.getElementById("db-spacing");
     spEl.value = isUs ? (minSpacingM * IN_PER_M).toFixed(2) : minSpacingM.toFixed(2);
+  }
+  if (dbState.depth < minDepthM) {
+    dbState.depth = minDepthM;
+    dpEl.value = isUs ? (minDepthM * FT_PER_M).toFixed(2) : minDepthM.toFixed(2);
   }
 
   const clampScaled = (id, scale, minSi, maxSi, fallbackSi, digits) => {
@@ -2017,17 +2047,17 @@ function readDbControl(changedId, clampDom) {
   };
 
   if (changedId === "db-spacing") {
-    dbState.spacing = clampScaled("db-spacing", isUs ? IN_PER_M : 1.0, minSpacingM, 0.55, dbState.spacing, 2);
+    dbState.spacing = clampScaled("db-spacing", isUs ? IN_PER_M : 1.0, minSpacingM, MAX_SPACING_M, dbState.spacing, 2);
   } else if (changedId === "db-depth") {
-    dbState.depth = clampScaled("db-depth", isUs ? FT_PER_M : 1.0, 0.50, 2.50, dbState.depth, 2);
+    dbState.depth = clampScaled("db-depth", isUs ? FT_PER_M : 1.0, minDepthM, MAX_DEPTH_M, dbState.depth, 2);
   } else if (changedId === "db-amb") {
-    dbState.amb = clampScaled("db-amb", 1.0, 5, 45, dbState.amb, 0);
+    dbState.amb = clampScaled("db-amb", 1.0, -30, 80, dbState.amb, 0);
   } else if (changedId === "db-rho-soil") {
-    dbState.rhoSoil = clampScaled("db-rho-soil", isUs ? 100.0 : 1.0, 0.40, 2.00, dbState.rhoSoil, isUs ? 0 : 2);
+    dbState.rhoSoil = clampScaled("db-rho-soil", isUs ? 100.0 : 1.0, 0.10, 10.00, dbState.rhoSoil, isUs ? 0 : 2);
   } else if (changedId === "db-rho-conc") {
-    dbState.rhoConc = clampScaled("db-rho-conc", isUs ? 100.0 : 1.0, 0.45, 1.40, dbState.rhoConc, isUs ? 0 : 2);
+    dbState.rhoConc = clampScaled("db-rho-conc", isUs ? 100.0 : 1.0, 0.10, 10.00, dbState.rhoConc, isUs ? 0 : 2);
   } else if (changedId === "db-lf") {
-    dbState.lf = clampScaled("db-lf", 1.0, 0.25, 1.00, dbState.lf, 2);
+    dbState.lf = clampScaled("db-lf", 1.0, 0.05, 1.00, dbState.lf, 2);
   }
 
   for (const sid of Array.from(dbState.forbiddenSlots)) {
@@ -2036,7 +2066,13 @@ function readDbControl(changedId, clampDom) {
       dbState.forbiddenSlots.delete(sid);
     }
   }
-  const freeTotal = dbState.rows * dbState.cols - dbState.forbiddenSlots.size;
+  const totalGridSlots = dbState.rows * dbState.cols;
+  const minNeededSlots = Math.min(dbState.feeders.length, totalGridSlots);
+  while (dbState.forbiddenSlots.size > 0 && (totalGridSlots - dbState.forbiddenSlots.size) < minNeededSlots) {
+    const lastBlocked = Array.from(dbState.forbiddenSlots).pop();
+    dbState.forbiddenSlots.delete(lastBlocked);
+  }
+  const freeTotal = totalGridSlots - dbState.forbiddenSlots.size;
   if (dbState.feeders.length > freeTotal) {
     dbState.feeders = dbState.feeders.slice(0, Math.max(1, freeTotal));
     renderFeederList();
@@ -2166,7 +2202,16 @@ function drawCrossSectionSvg(problem, reportList) {
 
   const availW = plotR - plotL - 28;
   const availH = bankBotPx - bankTopPx;
-  const scale = Math.min(availW / env.width_m, availH / env.height_m);
+  const gridWm = (dbState.cols - 1) * dbState.spacing;
+  const gridHm = (dbState.rows - 1) * dbState.spacing;
+  const scaleEnv = Math.min(availW / env.width_m, availH / env.height_m);
+  const scaleCenters = (gridWm > 0 || gridHm > 0)
+    ? Math.min(
+        gridWm > 0 ? (availW - 50) / gridWm : Infinity,
+        gridHm > 0 ? (availH - 50) / gridHm : Infinity
+      )
+    : scaleEnv;
+  const scale = Math.min(scaleEnv, scaleCenters);
 
   const bankCenterX = 0.5 * (dbState.cols - 1) * dbState.spacing;
   const xMidPx = 0.5 * (plotL + plotR);
@@ -2181,10 +2226,18 @@ function drawCrossSectionSvg(problem, reportList) {
   }
   const ampMap = new Map(problem.circuits.map(c => [c.id, c.load_current_a]));
 
-  const bx1 = sx(bankCenterX - 0.5 * env.width_m);
-  const bx2 = sx(bankCenterX + 0.5 * env.width_m);
-  const by1 = sy(env.center_depth_m - 0.5 * env.height_m);
-  const by2 = sy(env.center_depth_m + 0.5 * env.height_m);
+  const isSingleDuct = dbState.rows === 1 && dbState.cols === 1;
+  const spacingPx = dbState.spacing * scale;
+  const rPx = isSingleDuct
+    ? 30.0
+    : Math.max(12.5, Math.min(32.0, spacingPx * 0.42));
+  const compact = rPx < 23.0;
+  const ultraCompact = rPx < 17.5;
+
+  const bx1 = Math.min(sx(bankCenterX - 0.5 * env.width_m), sx(0) - rPx - 5);
+  const bx2 = Math.max(sx(bankCenterX + 0.5 * env.width_m), sx(gridWm) + rPx + 5);
+  const by1 = Math.min(sy(env.center_depth_m - 0.5 * env.height_m), sy(dbState.depth) - rPx - 5);
+  const by2 = Math.max(sy(env.center_depth_m + 0.5 * env.height_m), sy(dbState.depth + gridHm) + rPx + 5);
 
   let hatches = "";
   for (let hx = plotL - 8; hx <= plotR; hx += 14) {
@@ -2201,10 +2254,6 @@ function drawCrossSectionSvg(problem, reportList) {
     axisLabels += `<text x="${(bx1 - 7).toFixed(1)}" y="${(cy + 3).toFixed(1)}" text-anchor="end" fill="#86868b" font-family="var(--font-mono)" font-size="8.5">R${r + 1}</text>`;
   }
 
-  const spacingPx = dbState.spacing * scale;
-  const rPx = Math.max(16.5, Math.min(32, spacingPx * 0.41));
-  const compact = rPx < 23.0;
-
   let circles = "";
   for (const s of slots) {
     const cx = sx(s.x_m);
@@ -2219,14 +2268,23 @@ function drawCrossSectionSvg(problem, reportList) {
           <title>${s.id}: Blocked (click to unblock)</title>
           <circle class="duct-ring" cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${rPx.toFixed(1)}" fill="#e5e5ea" stroke="#8e8e93" stroke-width="1.3" stroke-dasharray="3 3" />
           <line x1="${(cx - rPx * 0.52).toFixed(1)}" y1="${(cy - rPx * 0.52).toFixed(1)}" x2="${(cx + rPx * 0.52).toFixed(1)}" y2="${(cy + rPx * 0.52).toFixed(1)}" stroke="#8e8e93" stroke-width="1.2" />
-          <text x="${cx.toFixed(1)}" y="${(cy + 3).toFixed(1)}" text-anchor="middle" fill="#6e6e73" font-family="var(--font-sans)" font-weight="500" font-size="${compact ? 7.0 : 8.4}">Blocked</text>
+          <text x="${cx.toFixed(1)}" y="${(cy + 2.8).toFixed(1)}" text-anchor="middle" fill="#6e6e73" font-family="var(--font-sans)" font-weight="500" font-size="${ultraCompact ? 6.0 : (compact ? 7.0 : 8.4)}">${ultraCompact ? "Blk" : "Blocked"}</text>
         </g>`;
     } else if (rec) {
       const stroke = tempStrokeColor(rec.conductor_temp_c, dbState.tmax);
       const tColor = tempTextColor(rec.conductor_temp_c, dbState.tmax);
       const fill = tempFillColor(rec.conductor_temp_c, dbState.tmax);
       const amps = ampMap.get(rec.circuit_id) ?? 0;
-      circles += `
+      if (ultraCompact) {
+        circles += `
+        <g ${cls}>
+          <title>${rec.circuit_id} @ ${s.id}: ${rec.conductor_temp_c.toFixed(2)}\u00B0C (${amps} A) \u00B7 Click to block ${s.id}</title>
+          <circle class="duct-ring" cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${rPx.toFixed(1)}" fill="${fill}" stroke="${stroke}" stroke-width="1.6" />
+          <text x="${cx.toFixed(1)}" y="${(cy - 1.5).toFixed(1)}" text-anchor="middle" fill="#1d1d1f" font-family="var(--font-sans)" font-weight="700" font-size="7.4">${rec.circuit_id}</text>
+          <text x="${cx.toFixed(1)}" y="${(cy + 7.2).toFixed(1)}" text-anchor="middle" fill="${tColor}" font-family="var(--font-sans)" font-weight="600" font-size="6.6">${rec.conductor_temp_c.toFixed(1)}&deg;</text>
+        </g>`;
+      } else {
+        circles += `
         <g ${cls}>
           <title>${rec.circuit_id} @ ${s.id}: ${rec.conductor_temp_c.toFixed(2)}\u00B0C (${amps} A) \u00B7 Click to block ${s.id}</title>
           <circle class="duct-ring" cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${rPx.toFixed(1)}" fill="${fill}" stroke="${stroke}" stroke-width="1.8" />
@@ -2234,13 +2292,14 @@ function drawCrossSectionSvg(problem, reportList) {
           <text x="${cx.toFixed(1)}" y="${(cy + (compact ? 1.6 : 2.2)).toFixed(1)}" text-anchor="middle" fill="#1d1d1f" font-family="var(--font-sans)" font-weight="700" font-size="${compact ? 8.2 : 10.4}">${rec.circuit_id}</text>
           <text x="${cx.toFixed(1)}" y="${(cy + (compact ? 11.8 : 13.8)).toFixed(1)}" text-anchor="middle" fill="${tColor}" font-family="var(--font-sans)" font-weight="600" font-size="${compact ? 7.0 : 8.6}">${rec.conductor_temp_c.toFixed(1)}&deg;</text>
         </g>`;
+      }
     } else {
       circles += `
         <g ${cls}>
           <title>${s.id}: Spare (click to block)</title>
           <circle class="duct-ring" cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${rPx.toFixed(1)}" fill="#ffffff" stroke="#d2d2d7" stroke-width="1.2" />
-          <text x="${cx.toFixed(1)}" y="${(cy - 3.0).toFixed(1)}" text-anchor="middle" fill="#86868b" font-family="var(--font-sans)" font-weight="500" font-size="${compact ? 7.0 : 8.2}">${s.id}</text>
-          <text x="${cx.toFixed(1)}" y="${(cy + 8.0).toFixed(1)}" text-anchor="middle" fill="#aeaeb2" font-family="var(--font-sans)" font-size="${compact ? 6.6 : 7.6}">Spare</text>
+          <text x="${cx.toFixed(1)}" y="${(cy - (ultraCompact ? 1.5 : 3.0)).toFixed(1)}" text-anchor="middle" fill="#86868b" font-family="var(--font-sans)" font-weight="500" font-size="${ultraCompact ? 6.4 : (compact ? 7.0 : 8.2)}">${s.id}</text>
+          <text x="${cx.toFixed(1)}" y="${(cy + (ultraCompact ? 6.6 : 8.0)).toFixed(1)}" text-anchor="middle" fill="#aeaeb2" font-family="var(--font-sans)" font-size="${ultraCompact ? 5.8 : (compact ? 6.6 : 7.6)}">Spare</text>
         </g>`;
     }
   }
@@ -2630,9 +2689,30 @@ function clearCyPresetActive() {
   document.querySelectorAll("[data-cy-preset]").forEach(b => b.classList.remove("is-active"));
 }
 
+function syncCyDepthInputs() {
+  const isUs = unitSys === "US";
+  const minDpM = minDepthForConduitM(cyState.conduit);
+  const sliderEl = document.getElementById("cy-depth");
+  const numEl = document.getElementById("cy-depth-num");
+  sliderEl.min = minDpM.toFixed(2);
+  sliderEl.max = Math.max(6.0, Math.ceil(cyState.depth * 1.25)).toFixed(2);
+  sliderEl.value = cyState.depth.toFixed(2);
+  if (isUs) {
+    numEl.min = (Math.ceil(minDpM * FT_PER_M * 100) / 100).toFixed(2);
+    numEl.max = (MAX_DEPTH_M * FT_PER_M).toFixed(2);
+    numEl.step = "0.25";
+    numEl.value = (cyState.depth * FT_PER_M).toFixed(2);
+  } else {
+    numEl.min = minDpM.toFixed(2);
+    numEl.max = MAX_DEPTH_M.toFixed(2);
+    numEl.step = "0.05";
+    numEl.value = cyState.depth.toFixed(2);
+  }
+}
+
 function syncCyDomFromState() {
   const isUs = unitSys === "US";
-  document.getElementById("cy-depth").value = String(cyState.depth);
+  syncCyDepthInputs();
   document.getElementById("cy-amb").value = String(cyState.amb);
   document.getElementById("cy-tmax").value = String(cyState.tmax);
   document.getElementById("cy-cable-size").value = cyState.cableSize;
@@ -2642,18 +2722,18 @@ function syncCyDomFromState() {
   const rMinEl = document.getElementById("cy-rho-min");
   const rMaxEl = document.getElementById("cy-rho-max");
   if (isUs) {
-    rcEl.min = "45"; rcEl.max = "140"; rcEl.step = "5";
+    rcEl.min = "10"; rcEl.max = "1000"; rcEl.step = "5";
     rcEl.value = String(Math.round(cyState.rhoConc * 100));
-    rMinEl.min = "30"; rMinEl.max = "220"; rMinEl.step = "5";
+    rMinEl.min = "10"; rMinEl.max = "1000"; rMinEl.step = "5";
     rMinEl.value = String(Math.round(cyState.rhoMin * 100));
-    rMaxEl.min = "30"; rMaxEl.max = "250"; rMaxEl.step = "5";
+    rMaxEl.min = "10"; rMaxEl.max = "1000"; rMaxEl.step = "5";
     rMaxEl.value = String(Math.round(cyState.rhoMax * 100));
   } else {
-    rcEl.min = "0.45"; rcEl.max = "1.40"; rcEl.step = "0.05";
+    rcEl.min = "0.10"; rcEl.max = "10.00"; rcEl.step = "0.05";
     rcEl.value = cyState.rhoConc.toFixed(2);
-    rMinEl.min = "0.30"; rMinEl.max = "2.20"; rMinEl.step = "0.05";
+    rMinEl.min = "0.10"; rMinEl.max = "10.00"; rMinEl.step = "0.05";
     rMinEl.value = cyState.rhoMin.toFixed(2);
-    rMaxEl.min = "0.30"; rMaxEl.max = "2.50"; rMaxEl.step = "0.05";
+    rMaxEl.min = "0.10"; rMaxEl.max = "10.00"; rMaxEl.step = "0.05";
     rMaxEl.value = cyState.rhoMax.toFixed(2);
   }
   document.getElementById("cy-rho-conc-unit").textContent = isUs ? "\u00B0C\u00B7cm/W" : "K\u00B7m/W";
@@ -2733,7 +2813,7 @@ function syncFromTab1ToTab2() {
   cyState.rhoConc = dbState.rhoConc;
   // Anchor dry soil corner rhoMax directly to Tab 01's design rhoSoil so LF=1.0 steady-state matches to 0.01 C
   cyState.rhoMax = dbState.rhoSoil;
-  cyState.rhoMin = Math.min(dbState.rhoSoil, Math.max(0.40, Math.round((dbState.rhoSoil - 0.20) * 20) / 20));
+  cyState.rhoMin = Math.min(dbState.rhoSoil, Math.max(0.10, Math.round((dbState.rhoSoil - 0.20) * 20) / 20));
   cyState.bankCols = dbState.cols;
   cyState.bankRows = dbState.rows;
   cyState.spacing = dbState.spacing;
@@ -2935,7 +3015,7 @@ document.getElementById("cy-peak-amps").addEventListener("input", (e) => {
 });
 
 document.getElementById("cy-peak-amps").addEventListener("change", (e) => {
-  const clamped = Math.max(10, Math.min(2000, Math.round(Number(e.target.value) || 350)));
+  const clamped = Math.max(1, Math.min(25000, Math.round(Number(e.target.value) || 350)));
   e.target.value = String(clamped);
   const c = cyState.circuits[cyState.activeCircuitIdx];
   const curPeak = Math.max(...c.profile, 0);
@@ -3010,9 +3090,13 @@ function scheduleCyclicRender(fast) {
 function readCyControl(changedId, clampDom) {
   const isUs = unitSys === "US";
   const rhoScale = isUs ? 100.0 : 1.0;
-  cyState.depth = Number(document.getElementById("cy-depth").value) || 0.90;
   cyState.conduit = document.getElementById("cy-conduit").value || "4";
   cyState.tmax = Number(document.getElementById("cy-tmax").value) || 90;
+  const minDpM = minDepthForConduitM(cyState.conduit);
+  if (cyState.depth < minDpM) {
+    cyState.depth = minDpM;
+    syncCyDepthInputs();
+  }
 
   const parseScaled = (id, scale, minSi, maxSi, fallbackSi, digits) => {
     const el = document.getElementById(id);
@@ -3027,16 +3111,26 @@ function readCyControl(changedId, clampDom) {
     return vSi;
   };
 
-  if (changedId === "cy-amb") {
-    cyState.amb = parseScaled("cy-amb", 1.0, 5, 45, cyState.amb, 0);
+  if (changedId === "cy-depth") {
+    cyState.depth = Math.min(MAX_DEPTH_M, Math.max(minDpM, Number(document.getElementById("cy-depth").value) || 0.90));
+    const numEl = document.getElementById("cy-depth-num");
+    numEl.value = isUs ? (cyState.depth * FT_PER_M).toFixed(2) : cyState.depth.toFixed(2);
+  } else if (changedId === "cy-depth-num") {
+    cyState.depth = parseScaled("cy-depth-num", isUs ? FT_PER_M : 1.0, minDpM, MAX_DEPTH_M, cyState.depth, 2);
+    const sliderEl = document.getElementById("cy-depth");
+    sliderEl.min = minDpM.toFixed(2);
+    sliderEl.max = Math.max(6.0, Math.ceil(cyState.depth * 1.25)).toFixed(2);
+    sliderEl.value = cyState.depth.toFixed(2);
+  } else if (changedId === "cy-amb") {
+    cyState.amb = parseScaled("cy-amb", 1.0, -30, 80, cyState.amb, 0);
   } else if (changedId === "cy-rho-conc") {
-    cyState.rhoConc = parseScaled("cy-rho-conc", rhoScale, 0.40, 1.50, cyState.rhoConc, isUs ? 0 : 2);
+    cyState.rhoConc = parseScaled("cy-rho-conc", rhoScale, 0.10, 10.00, cyState.rhoConc, isUs ? 0 : 2);
   } else if (changedId === "cy-rho-min" || changedId === "cy-rho-max") {
     let rMin = changedId === "cy-rho-min"
-      ? parseScaled("cy-rho-min", rhoScale, 0.30, 2.20, cyState.rhoMin, isUs ? 0 : 2)
+      ? parseScaled("cy-rho-min", rhoScale, 0.10, 10.00, cyState.rhoMin, isUs ? 0 : 2)
       : cyState.rhoMin;
     let rMax = changedId === "cy-rho-max"
-      ? parseScaled("cy-rho-max", rhoScale, 0.30, 2.50, cyState.rhoMax, isUs ? 0 : 2)
+      ? parseScaled("cy-rho-max", rhoScale, 0.10, 10.00, cyState.rhoMax, isUs ? 0 : 2)
       : cyState.rhoMax;
     if (rMax < rMin) {
       if (changedId === "cy-rho-min") rMax = rMin; else rMin = rMax;
@@ -3048,8 +3142,8 @@ function readCyControl(changedId, clampDom) {
       document.getElementById("cy-rho-max").value = isUs ? String(Math.round(rMax * 100)) : rMax.toFixed(2);
     }
   } else if (changedId === "cy-d-min" || changedId === "cy-d-max") {
-    let dMin = changedId === "cy-d-min" ? parseScaled("cy-d-min", 1.0, 1.0, 12.0, cyState.dMin, 1) : cyState.dMin;
-    let dMax = changedId === "cy-d-max" ? parseScaled("cy-d-max", 1.0, 1.0, 14.0, cyState.dMax, 1) : cyState.dMax;
+    let dMin = changedId === "cy-d-min" ? parseScaled("cy-d-min", 1.0, 0.5, 50.0, cyState.dMin, 1) : cyState.dMin;
+    let dMax = changedId === "cy-d-max" ? parseScaled("cy-d-max", 1.0, 0.5, 50.0, cyState.dMax, 1) : cyState.dMax;
     if (dMax < dMin) {
       if (changedId === "cy-d-min") dMax = dMin; else dMin = dMax;
     }
@@ -3062,7 +3156,7 @@ function readCyControl(changedId, clampDom) {
   }
 }
 
-["cy-depth", "cy-conduit", "cy-tmax", "cy-amb", "cy-rho-conc", "cy-rho-min", "cy-rho-max", "cy-d-min", "cy-d-max"].forEach(id => {
+["cy-depth", "cy-depth-num", "cy-conduit", "cy-tmax", "cy-amb", "cy-rho-conc", "cy-rho-min", "cy-rho-max", "cy-d-min", "cy-d-max"].forEach(id => {
   const el = document.getElementById(id);
   const isRange = el.type === "range";
   const isSelect = el.tagName === "SELECT";
@@ -3362,6 +3456,13 @@ function draw24hSvg(prob, rep) {
     </svg>`;
 }
 
+function getCyDepthPlotBounds() {
+  const minD = minDepthForConduitM(cyState.conduit);
+  const dMinPlot = cyState.depth < 0.50 ? minD : Math.max(minD, 0.50);
+  const dMaxPlot = Math.max(3.00, Math.ceil(cyState.depth * 1.25 * 2) / 2);
+  return { dMinPlot, dMaxPlot };
+}
+
 function drawDepthParadoxSvg() {
   const W = 520;
   const H = 310;
@@ -3369,7 +3470,11 @@ function drawDepthParadoxSvg() {
   const pw = W - padL - padR;
   const ph = H - padT - padB;
 
-  const depths = [0.50, 0.80, 1.10, 1.40, 1.75, 2.10, 2.50];
+  const { dMinPlot, dMaxPlot } = getCyDepthPlotBounds();
+  const dSpan = Math.max(0.10, dMaxPlot - dMinPlot);
+  const depths = Array.from({ length: 7 }, (_, i) =>
+    Math.round((dMinPlot + (i / 6) * dSpan) * 1000) / 1000
+  );
   const steadyPts = [];
   const cyclicPts = [];
 
@@ -3384,7 +3489,7 @@ function drawDepthParadoxSvg() {
   const yMin = Math.floor((Math.min(...allY) - 4) / 5) * 5;
   const yMax = Math.ceil((Math.max(...allY) + 6) / 5) * 5;
 
-  const sx = (d) => padL + ((d - 0.50) / 2.00) * pw;
+  const sx = (d) => padL + ((d - dMinPlot) / dSpan) * pw;
   const sy = (t) => padT + (1 - (t - yMin) / Math.max(1, yMax - yMin)) * ph;
 
   let grid = "";
@@ -3396,9 +3501,12 @@ function drawDepthParadoxSvg() {
     grid += `<text x="${padL - 7}" y="${(Number(py) + 3.5).toFixed(1)}" text-anchor="end" fill="#86868b" font-family="var(--font-sans)" font-size="10">${yv}&deg;</text>`;
   }
   const isUs = unitSys === "US";
-  for (const dv of [0.5, 1.0, 1.5, 2.0, 2.5]) {
+  for (let ti = 0; ti <= 4; ti++) {
+    const dv = dMinPlot + (ti / 4) * dSpan;
     const px = sx(dv).toFixed(1);
-    const dLbl = isUs ? `${(dv * FT_PER_M).toFixed(1)}ft` : `${dv.toFixed(1)}m`;
+    const dDisp = isUs ? dv * FT_PER_M : dv;
+    const dUnit = isUs ? "ft" : "m";
+    const dLbl = `${dDisp >= 25 ? Math.round(dDisp) : dDisp.toFixed(1)}${dUnit}`;
     grid += `<line x1="${px}" y1="${padT}" x2="${px}" y2="${H - padB}" stroke="#f2f2f7" stroke-width="1" />`;
     grid += `<text x="${px}" y="${H - 11}" text-anchor="middle" fill="#86868b" font-family="var(--font-sans)" font-size="10">${dLbl}</text>`;
   }
@@ -3418,7 +3526,7 @@ function drawDepthParadoxSvg() {
   if (cycLblY - stEndLblY < 19) stEndLblY = Math.max(padT + 12, cycLblY - 19);
   const depthTagX = Math.min(W - padR - 28, Math.max(padL + 28, Number(curX)));
 
-  cyState.lastDepthSeries = { W, H, padL, padR, padT, padB, pw, ph, yMin, yMax, depths, steadyPts, cyclicPts };
+  cyState.lastDepthSeries = { W, H, padL, padR, padT, padB, pw, ph, yMin, yMax, dMinPlot, dMaxPlot, depths, steadyPts, cyclicPts };
 
   const depthTagTxt = isUs
     ? `y = ${(cyState.depth * FT_PER_M).toFixed(2)} ft`
@@ -3489,13 +3597,19 @@ function renderCyclic(fastPreview = false) {
   const deltaSlow = cyState.dMin * 1e-7;
   const settleDaysMax = (2.0 * cyState.depth * cyState.depth) / (deltaSlow * 86400.0);
   const settleDaysMin = (2.0 * cyState.depth * cyState.depth) / (cyState.dMax * 1e-7 * 86400.0);
-  document.getElementById("cy-kpi-corner").textContent =
-    `${settleDaysMin.toFixed(0)}..${settleDaysMax.toFixed(0)} d`;
+  const useYears = settleDaysMax >= 1000.0;
+  const settleSpanShort = useYears
+    ? `${(settleDaysMin / 365.25).toFixed(1)}..${(settleDaysMax / 365.25).toFixed(1)} yr`
+    : `${settleDaysMin.toFixed(0)}..${settleDaysMax.toFixed(0)} d`;
+  const settleSpanLong = useYears
+    ? `${(settleDaysMin / 365.25).toFixed(1)}..${(settleDaysMax / 365.25).toFixed(1)} years`
+    : `${settleDaysMin.toFixed(0)}..${settleDaysMax.toFixed(0)} days`;
+  document.getElementById("cy-kpi-corner").textContent = settleSpanShort;
   document.getElementById("cy-kpi-err").textContent =
     `t \u2248 2L\u00B2/\u03B4 \u00B7 dry \u03C1 = ${fmtRhoDual(rep.worst_case_corner.rho_soil_km_per_w)}`;
 
   document.getElementById("cy-tau-readout").textContent =
-    `Settling: ${settleDaysMin.toFixed(0)}..${settleDaysMax.toFixed(0)} days`;
+    `Settling: ${settleSpanLong}`;
   document.getElementById("cy-hover-readout").textContent = "Moist to dry soil band";
 
   document.getElementById("cy-perf-meta").textContent = isUs
@@ -3510,18 +3624,20 @@ function renderCyclic(fastPreview = false) {
 
   document.getElementById("cy-svg-24h").innerHTML = draw24hSvg(prob, rep);
   bind24hHover(prob, rep);
-  if (!fastPreview || !document.getElementById("cy-svg-depth").innerHTML) {
+  const dsPrev = cyState.lastDepthSeries;
+  const outOfPlotSpan = !dsPrev || cyState.depth < dsPrev.dMinPlot || cyState.depth > dsPrev.dMaxPlot;
+  if (!fastPreview || !document.getElementById("cy-svg-depth").innerHTML || outOfPlotSpan) {
     document.getElementById("cy-svg-depth").innerHTML = drawDepthParadoxSvg();
     bindDepthScrub();
-    renderCyclicSizingStrip();
-  } else if (cyState.lastDepthSeries) {
-    const ds = cyState.lastDepthSeries;
-    const cx = ds.padL + ((cyState.depth - 0.50) / 2.00) * ds.pw;
+    if (!fastPreview) renderCyclicSizingStrip();
+  } else if (dsPrev) {
+    const dSpan = Math.max(0.10, dsPrev.dMaxPlot - dsPrev.dMinPlot);
+    const cx = dsPrev.padL + ((cyState.depth - dsPrev.dMinPlot) / dSpan) * dsPrev.pw;
     const ln = document.getElementById("cy-depth-xline");
     const tg = document.getElementById("cy-depth-xtag");
     if (ln) { ln.setAttribute("x1", cx.toFixed(1)); ln.setAttribute("x2", cx.toFixed(1)); }
     if (tg) {
-      tg.setAttribute("x", Math.min(ds.W - ds.padR - 28, Math.max(ds.padL + 28, cx)).toFixed(1));
+      tg.setAttribute("x", Math.min(dsPrev.W - dsPrev.padR - 28, Math.max(dsPrev.padL + 28, cx)).toFixed(1));
       tg.textContent = isUs
         ? `y = ${(cyState.depth * FT_PER_M).toFixed(2)} ft`
         : `y = ${cyState.depth.toFixed(2)} m`;
@@ -3761,20 +3877,25 @@ function bindDepthScrub() {
   const W = 520, padL = 48, padR = 18;
   const pw = W - padL - padR;
   let scrubbing = false;
+  let scrubMin = cyState.lastDepthSeries?.dMinPlot ?? 0.50;
+  let scrubMax = cyState.lastDepthSeries?.dMaxPlot ?? 3.00;
 
   const setDepthFromEvent = (e, fast) => {
     const rect = svg.getBoundingClientRect();
     const xSvg = ((e.clientX - rect.left) / rect.width) * W;
     const ratio = Math.max(0, Math.min(1, (xSvg - padL) / pw));
-    const d = Math.round((0.50 + ratio * 2.00) * 20) / 20;
+    const minDpM = minDepthForConduitM(cyState.conduit);
+    const d = Math.max(minDpM, Math.round((scrubMin + ratio * (scrubMax - scrubMin)) * 100) / 100);
     cyState.depth = d;
-    document.getElementById("cy-depth").value = d.toFixed(2);
+    syncCyDepthInputs();
     clearCyPresetActive();
     scheduleCyclicRender(fast);
   };
 
   svg.addEventListener("pointerdown", (e) => {
     scrubbing = true;
+    scrubMin = cyState.lastDepthSeries?.dMinPlot ?? 0.50;
+    scrubMax = cyState.lastDepthSeries?.dMaxPlot ?? 3.00;
     try { svg.setPointerCapture(e.pointerId); } catch {}
     setDepthFromEvent(e, true);
   });
