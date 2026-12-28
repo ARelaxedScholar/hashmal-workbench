@@ -1,0 +1,3854 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Hashmal Thermal Workbench</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" />
+  <style>
+    :root {
+      --bg: #f5f5f7;
+      --surface: #ffffff;
+      --surface-subtle: #fafafa;
+      --well: #f2f2f7;
+      --well-hover: #e8e8ed;
+      --border: #dcdce2;
+      --border-strong: #c4c4cc;
+      --ink: #1d1d1f;
+      --ink-sec: #515154;
+      --ink-muted: #86868b;
+      --accent: #0071e3;
+      --accent-hover: #0077ed;
+      --accent-soft: rgba(0, 113, 227, 0.08);
+      --ok: #1a7f37;
+      --ok-bg: #eefbf2;
+      --warn: #b45309;
+      --warn-bg: #fffbeb;
+      --bad: #d70015;
+      --bad-bg: #fff1f2;
+      --grid-line: rgba(0, 0, 0, 0.026);
+      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Inter", system-ui, sans-serif;
+      --font-mono: "SF Mono", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      border-radius: 0;
+    }
+
+    html {
+      color-scheme: light;
+      background: var(--bg);
+      accent-color: var(--accent);
+    }
+
+    body {
+      min-height: 100dvh;
+      background-color: var(--bg);
+      background-image:
+        linear-gradient(var(--grid-line) 1px, transparent 1px),
+        linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+      background-size: 40px 40px;
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+      font-variant-numeric: tabular-nums;
+    }
+
+    button, input, select {
+      font: inherit;
+      color: inherit;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: -2px;
+    }
+
+    /* Translucent Apple-Light Neo-Industrial Top Bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: saturate(180%) blur(18px);
+      -webkit-backdrop-filter: saturate(180%) blur(18px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 1480px;
+      margin: 0 auto;
+      padding: 0 20px;
+      height: 52px;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 14.5px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+
+    .brand-mark {
+      width: 20px;
+      height: 20px;
+      background: var(--ink);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .brand-sub {
+      color: var(--ink-muted);
+      font-weight: 400;
+      font-size: 13px;
+      padding-left: 8px;
+      border-left: 1px solid var(--border);
+    }
+
+    /* Sharp Machined Segmented Tablist */
+    .tablist {
+      display: inline-flex;
+      align-items: stretch;
+      background: var(--well);
+      padding: 2px;
+      border: 1px solid var(--border);
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .tablist::-webkit-scrollbar { display: none; }
+
+    [role="tab"] {
+      position: relative;
+      flex: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 6px 16px;
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--ink-sec);
+      font-size: 12.5px;
+      font-weight: 500;
+      letter-spacing: -0.01em;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: color 0.12s ease, background-color 0.12s ease;
+    }
+
+    [role="tab"]:hover {
+      color: var(--ink);
+    }
+
+    [role="tab"][aria-selected="true"] {
+      color: var(--ink);
+      background: var(--surface);
+      border-color: var(--border);
+      font-weight: 600;
+    }
+
+    [role="tab"][aria-selected="true"]::after {
+      content: "";
+      position: absolute;
+      inset: auto -1px -1px -1px;
+      border-block-end: 2px solid var(--accent);
+    }
+
+    .tab-num {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--ink-muted);
+    }
+    [role="tab"][aria-selected="true"] .tab-num {
+      color: var(--accent);
+    }
+
+    .telemetry {
+      justify-self: end;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 11px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--ink-sec);
+      white-space: nowrap;
+    }
+
+    .dot {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      background: #28cd41;
+    }
+    .dot.bad { background: #ff3b30; }
+
+    .btn:disabled, .icon-btn:disabled {
+      opacity: 0.36;
+      cursor: not-allowed;
+      pointer-events: none;
+    }
+
+    /* Linked Circuit Hover Highlight */
+    .feeder-row.is-hi,
+    tbody tr.is-hi {
+      background: rgba(0, 113, 227, 0.09);
+      border-color: rgba(0, 113, 227, 0.45);
+    }
+
+    g.duct-node.is-hi circle.duct-ring {
+      stroke-width: 3 !important;
+      filter: drop-shadow(0 0 4px rgba(0, 113, 227, 0.35));
+    }
+
+    .pane-meta.is-flash {
+      color: var(--warn);
+      font-weight: 600;
+    }
+
+    /* Sharp Modular Workbench */
+    .workbench {
+      max-width: 1480px;
+      margin: 0 auto;
+      padding: 12px 20px 22px;
+      display: grid;
+      grid-template-columns: 324px minmax(0, 1fr);
+      gap: 14px;
+      align-items: start;
+    }
+
+    @media (max-width: 1040px) {
+      .topbar-inner {
+        grid-template-columns: auto 1fr;
+      }
+      .telemetry {
+        display: none;
+      }
+      .workbench {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Left Inspector Module */
+    .rail {
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+
+    .rail-sec {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .rail-sec:last-child {
+      border-bottom: none;
+    }
+
+    .sec-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: var(--ink-muted);
+    }
+
+    .sec-head > span:first-child {
+      text-transform: uppercase;
+    }
+
+    .sec-head > span:last-child {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0;
+      color: var(--ink-sec);
+    }
+
+    .preset-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 6px;
+      padding: 7px 10px;
+      background: var(--well);
+      border: 1px solid var(--border);
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: -0.01em;
+      cursor: pointer;
+      text-align: left;
+      transition: background-color 0.1s ease, color 0.1s ease, border-color 0.1s ease;
+    }
+
+    .btn:hover {
+      background: var(--well-hover);
+      border-color: var(--border-strong);
+    }
+
+    .btn.is-active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-sm {
+      padding: 4px 10px;
+      font-size: 11.5px;
+      justify-content: center;
+    }
+
+    .btn-outline {
+      background: var(--surface);
+      border-color: var(--border-strong);
+      color: var(--accent);
+    }
+    .btn-outline:hover {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+    }
+
+    .ctrl-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .field.span-2 {
+      grid-column: span 2;
+    }
+
+    .field label {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--ink-sec);
+    }
+
+    .field label .unit {
+      font-family: var(--font-mono);
+      color: var(--ink-muted);
+      font-size: 10.5px;
+      font-weight: 400;
+    }
+
+    input[type="number"], select {
+      width: 100%;
+      height: 31px;
+      padding: 0 9px;
+      background: var(--well);
+      border: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ink);
+      transition: background-color 0.1s ease, border-color 0.1s ease;
+    }
+
+    select {
+      font-family: var(--font-sans);
+      padding-right: 22px;
+      font-size: 12px;
+    }
+
+    input[type="number"]:hover, select:hover {
+      background: var(--well-hover);
+    }
+
+    input[type="number"]:focus, select:focus {
+      background: var(--surface);
+      border-color: var(--accent);
+      box-shadow: inset 0 0 0 1px var(--accent);
+      outline: none;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      height: 20px;
+      cursor: pointer;
+      accent-color: var(--accent);
+    }
+
+    /* Sharp Mini Segmented Switch */
+    .seg {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--well);
+      padding: 2px;
+      border: 1px solid var(--border);
+      height: 31px;
+    }
+
+    .seg button {
+      padding: 0 8px;
+      background: transparent;
+      border: 1px solid transparent;
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--ink-sec);
+      cursor: pointer;
+      transition: background-color 0.1s ease, color 0.1s ease;
+    }
+
+    .seg button.is-active {
+      background: var(--surface);
+      border-color: var(--border);
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    /* Feeder list */
+    .feeder-list {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      max-height: 236px;
+      overflow-y: auto;
+    }
+
+    .feeder-row {
+      display: grid;
+      grid-template-columns: 44px 1fr 20px 24px;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      padding: 3px 8px;
+      font-size: 12px;
+    }
+
+    .feeder-id {
+      font-family: var(--font-mono);
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .feeder-row input[type="number"] {
+      height: 25px;
+      text-align: right;
+      padding: 0 7px;
+      background: var(--surface);
+    }
+
+    .feeder-unit {
+      font-family: var(--font-mono);
+      color: var(--ink-muted);
+      font-size: 11px;
+    }
+
+    .icon-btn {
+      width: 22px;
+      height: 22px;
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--ink-muted);
+      font-size: 14px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .icon-btn:hover {
+      background: var(--well);
+      border-color: var(--border);
+      color: var(--bad);
+    }
+
+    /* Right Stage */
+    .stage {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+
+    @media (max-width: 820px) {
+      .kpi-strip {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .kpi-cell {
+      padding: 12px 16px;
+      border-right: 1px solid var(--border);
+    }
+    .kpi-cell:last-child {
+      border-right: none;
+    }
+
+    .kpi-label {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      margin-bottom: 5px;
+    }
+
+    .kpi-val {
+      font-size: 25px;
+      font-weight: 600;
+      letter-spacing: -0.03em;
+      line-height: 1.12;
+      color: var(--ink);
+    }
+
+    .kpi-sub {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--ink-sec);
+      margin-top: 6px;
+    }
+
+    .txt-ok { color: var(--ok); }
+    .txt-bad { color: var(--bad); }
+    .txt-warn { color: var(--warn); }
+
+    /* Dual Visual Panes */
+    .vis-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 14px;
+    }
+
+    @media (max-width: 1180px) {
+      .vis-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .vis-pane {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .pane-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-subtle);
+      min-width: 0;
+    }
+
+    .pane-title {
+      font-size: 12.5px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+
+    .pane-meta {
+      font-family: var(--font-mono);
+      color: var(--ink-muted);
+      font-size: 11px;
+      font-weight: 400;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .svg-box {
+      padding: 10px 14px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 274px;
+    }
+
+    .svg-box svg {
+      width: 100%;
+      height: auto;
+      max-height: 298px;
+      display: block;
+      user-select: none;
+    }
+
+    /* Data Table Module */
+    .table-sec {
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: var(--font-mono);
+      font-size: 12px;
+    }
+
+    th, td {
+      padding: 9px 16px;
+      border-bottom: 1px solid var(--border);
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    th:first-child, td:first-child,
+    th.left, td.left {
+      text-align: left;
+    }
+
+    th {
+      font-family: var(--font-sans);
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      background: var(--surface-subtle);
+    }
+
+    tbody tr:hover {
+      background: var(--surface-subtle);
+    }
+
+    /* Sharp 24-Hour Load Sculptor */
+    .profile-sculptor {
+      height: 86px;
+      display: grid;
+      grid-template-columns: repeat(24, 1fr);
+      align-items: end;
+      gap: 2px;
+      padding: 6px;
+      background: var(--well);
+      border: 1px solid var(--border);
+      cursor: crosshair;
+      touch-action: none;
+    }
+
+    .p-bar-wrap {
+      height: 100%;
+      display: flex;
+      align-items: flex-end;
+    }
+
+    .p-bar {
+      width: 100%;
+      background: var(--accent);
+      min-height: 2px;
+      pointer-events: none;
+    }
+
+    .hour-ticks {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--ink-muted);
+      margin-top: 4px;
+    }
+
+    .svg-box svg text.halo {
+      paint-order: stroke;
+      stroke: #ffffff;
+      stroke-width: 4px;
+      stroke-linejoin: round;
+    }
+
+    .duct-node {
+      cursor: pointer;
+    }
+    .duct-node:hover circle.duct-ring {
+      stroke-width: 2.4;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">H</span>
+        <span>Hashmal</span>
+        <span class="brand-sub">Thermal</span>
+      </div>
+
+      <div class="tablist" role="tablist" aria-label="Thermal Engineering Tools">
+        <button type="button" role="tab" id="tab-duct" aria-selected="true" tabindex="0">
+          <span class="tab-num">01</span>
+          <span>Duct-Bank Slot Optimizer</span>
+        </button>
+        <button type="button" role="tab" id="tab-cyclic" aria-selected="false" tabindex="-1">
+          <span class="tab-num">02</span>
+          <span>Cyclic Burial &amp; Soil Bounds</span>
+        </button>
+      </div>
+
+      <div class="telemetry" id="global-telemetry">
+        <span class="dot" id="tel-dot"></span>
+        <span id="tel-text">IEC 60287 &middot; Proven Optimal</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- TAB 01: NEHER-MCGRATH DUCT-BANK SLOT OPTIMIZER                        -->
+  <!-- ===================================================================== -->
+  <section role="tabpanel" id="panel-duct" aria-labelledby="tab-duct">
+    <div class="workbench">
+      <aside class="rail">
+        <div class="rail-sec">
+          <div class="sec-head"><span>Presets</span><span>500 kcmil Cu</span></div>
+          <div class="preset-grid" id="db-presets">
+            <button type="button" class="btn is-active" data-db-preset="rescue_90c">3&times;4 &middot; 90&deg;C Rescue</button>
+            <button type="button" class="btn" data-db-preset="hetero_2x3">2&times;3 &middot; 4 Hetero</button>
+            <button type="button" class="btn" data-db-preset="sym_3x4">3&times;4 &middot; 6&times;300 A</button>
+            <button type="button" class="btn" data-db-preset="hv_mv_3x4">3&times;4 &middot; 420 / 260 A</button>
+          </div>
+        </div>
+
+        <div class="rail-sec">
+          <div class="sec-head"><span>Duct Bank Geometry</span><span id="db-dim-readout">0.85 &times; 0.65 m</span></div>
+          <div class="ctrl-grid">
+            <div class="field">
+              <label for="db-rows"><span>Rows</span></label>
+              <select id="db-rows">
+                <option value="2">2</option>
+                <option value="3" selected>3</option>
+                <option value="4">4</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="db-cols"><span>Columns</span></label>
+              <select id="db-cols">
+                <option value="2">2</option>
+                <option value="3">3</option>
+                <option value="4" selected>4</option>
+                <option value="5">5</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="db-spacing"><span>Spacing</span><span class="unit" id="db-spacing-in">7.9 in</span></label>
+              <input type="number" id="db-spacing" value="0.20" min="0.14" max="0.45" step="0.01" />
+            </div>
+            <div class="field">
+              <label for="db-depth"><span>Top Cover</span><span class="unit" id="db-depth-ft">3.0 ft</span></label>
+              <input type="number" id="db-depth" value="0.90" min="0.45" max="2.50" step="0.05" />
+            </div>
+          </div>
+        </div>
+
+        <div class="rail-sec">
+          <div class="sec-head"><span>Thermal Environment</span><span id="db-rho-cm">90 &deg;C&middot;cm/W</span></div>
+          <div class="ctrl-grid">
+            <div class="field">
+              <label for="db-amb"><span>Ambient</span><span class="unit">&deg;C</span></label>
+              <input type="number" id="db-amb" value="25" min="5" max="45" step="1" />
+            </div>
+            <div class="field">
+              <label for="db-rho-soil"><span>Soil &rho;</span><span class="unit">K&middot;m/W</span></label>
+              <input type="number" id="db-rho-soil" value="0.90" min="0.40" max="2.00" step="0.05" />
+            </div>
+            <div class="field">
+              <label for="db-rho-conc"><span>Concrete &rho;</span><span class="unit">K&middot;m/W</span></label>
+              <input type="number" id="db-rho-conc" value="0.65" min="0.45" max="1.20" step="0.05" />
+            </div>
+            <div class="field">
+              <label for="db-lf"><span>Load Factor</span><span class="unit" id="db-mu-val">&mu;=1.00</span></label>
+              <input type="number" id="db-lf" value="1.00" min="0.25" max="1.00" step="0.05" />
+            </div>
+            <div class="field">
+              <label for="db-tmax"><span>Insulation Limit</span></label>
+              <select id="db-tmax">
+                <option value="75">75 &deg;C</option>
+                <option value="90" selected>90 &deg;C (XHHW)</option>
+                <option value="105">105 &deg;C (MV)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label><span>Objective</span></label>
+              <div class="seg" id="db-obj-seg">
+                <button type="button" class="is-active" data-obj="min_peak_temp">Min &deg;C</button>
+                <button type="button" data-obj="max_ampacity_margin">Margin</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="rail-sec">
+          <div class="sec-head">
+            <span id="db-feeder-count">Feeders (6)</span>
+            <div style="display:flex; gap:6px;">
+              <button type="button" class="btn btn-sm" id="db-clear-blocks">Unblock</button>
+              <button type="button" class="btn btn-sm btn-outline" id="db-add-feeder">+ Add</button>
+            </div>
+          </div>
+          <div class="feeder-list" id="db-feeder-list"></div>
+        </div>
+      </aside>
+
+      <div class="stage">
+        <div class="kpi-strip">
+          <div class="kpi-cell">
+            <div class="kpi-label">Optimal Peak Temp</div>
+            <div class="kpi-val" id="db-kpi-opt">--</div>
+            <div class="kpi-sub" id="db-kpi-opt-sub">--</div>
+          </div>
+          <div class="kpi-cell">
+            <div class="kpi-label">Row-Order Baseline</div>
+            <div class="kpi-val" id="db-kpi-seq">--</div>
+            <div class="kpi-sub" id="db-kpi-delta">--</div>
+          </div>
+          <div class="kpi-cell">
+            <div class="kpi-label">Limiting Ampacity</div>
+            <div class="kpi-val" id="db-kpi-amp">--</div>
+            <div class="kpi-sub" id="db-kpi-margin">--</div>
+          </div>
+          <div class="kpi-cell">
+            <div class="kpi-label">Solver Certificate</div>
+            <div class="kpi-val" id="db-kpi-status">--</div>
+            <div class="kpi-sub" id="db-kpi-perf">--</div>
+          </div>
+        </div>
+
+        <div class="vis-grid">
+          <div class="vis-pane">
+            <div class="pane-bar">
+              <span class="pane-title" id="db-seq-title">Row-Order Placement (R1C1 &rarr; R2C2)</span>
+              <span class="pane-meta" id="db-seq-tag">--</span>
+            </div>
+            <div class="svg-box" id="db-svg-seq"></div>
+          </div>
+
+          <div class="vis-pane">
+            <div class="pane-bar">
+              <span class="pane-title">Branch-and-Bound Global Optimum</span>
+              <span class="pane-meta" id="db-opt-hint">Click any duct to block or unblock</span>
+            </div>
+            <div class="svg-box" id="db-svg-opt"></div>
+          </div>
+        </div>
+
+        <div class="table-sec">
+          <div class="pane-bar">
+            <span class="pane-title">Per-Circuit Thermal Equilibrium &amp; SKM Schedule</span>
+            <button type="button" class="btn btn-sm btn-outline" id="db-copy-csv">Copy SKM CSV</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Circuit</th>
+                  <th>Load</th>
+                  <th class="left">Row-Order Slot</th>
+                  <th>Row-Order &deg;C</th>
+                  <th class="left">Optimal Slot</th>
+                  <th>Optimal &deg;C</th>
+                  <th>Self &Delta;T</th>
+                  <th>Mutual &Delta;T</th>
+                  <th>Rated Amps</th>
+                  <th>Headroom</th>
+                </tr>
+              </thead>
+              <tbody id="db-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- TAB 02: IEC 60853-2 CYCLIC BURIAL & SOIL UNCERTAINTY BOUNDS           -->
+  <!-- ===================================================================== -->
+  <section role="tabpanel" id="panel-cyclic" aria-labelledby="tab-cyclic" hidden>
+    <div class="workbench">
+      <aside class="rail">
+        <div class="rail-sec">
+          <div class="sec-head"><span>Load Profiles</span><span>IEC 60853-2</span></div>
+          <div class="preset-grid" id="cy-presets">
+            <button type="button" class="btn is-active" data-cy-preset="bess_solar_safe">BESS + Solar (Safe)</button>
+            <button type="button" class="btn" data-cy-preset="bess_pulse">BESS 4-Hr Pulse</button>
+            <button type="button" class="btn" data-cy-preset="datacenter_flat">Data Center 24/7</button>
+            <button type="button" class="btn" data-cy-preset="bench_overload">Bench Overload</button>
+          </div>
+        </div>
+
+        <div class="rail-sec">
+          <div class="sec-head"><span>Burial &amp; Scaling</span><span id="cy-depth-ft">3.0 ft</span></div>
+          <div class="ctrl-grid">
+            <div class="field span-2">
+              <label for="cy-depth"><span>Burial Depth (y)</span><span id="cy-depth-lbl">0.91 m (3.0 ft)</span></label>
+              <input type="range" id="cy-depth" min="0.50" max="2.50" step="0.05" value="0.91" />
+            </div>
+            <div class="field span-2">
+              <label for="cy-scale"><span>Current Multiplier</span><span id="cy-scale-lbl">0.95x</span></label>
+              <input type="range" id="cy-scale" min="0.55" max="1.35" step="0.01" value="0.95" />
+            </div>
+            <div class="field">
+              <label for="cy-amb"><span>Ambient</span><span class="unit">&deg;C</span></label>
+              <input type="number" id="cy-amb" value="20" min="5" max="40" step="1" />
+            </div>
+            <div class="field">
+              <label for="cy-tmax"><span>Insulation Limit</span></label>
+              <select id="cy-tmax">
+                <option value="75">75 &deg;C</option>
+                <option value="90" selected>90 &deg;C</option>
+                <option value="105">105 &deg;C</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="rail-sec">
+          <div class="sec-head"><span>Soil Uncertainty Box</span><span id="cy-box-cm">70..120 &deg;C&middot;cm/W</span></div>
+          <div class="ctrl-grid">
+            <div class="field">
+              <label for="cy-rho-min"><span>&rho; Min (Moist)</span><span class="unit">K&middot;m/W</span></label>
+              <input type="number" id="cy-rho-min" value="0.70" min="0.40" max="1.80" step="0.05" />
+            </div>
+            <div class="field">
+              <label for="cy-rho-max"><span>&rho; Max (Dry)</span><span class="unit">K&middot;m/W</span></label>
+              <input type="number" id="cy-rho-max" value="1.20" min="0.50" max="2.20" step="0.05" />
+            </div>
+            <div class="field">
+              <label for="cy-d-min"><span>&delta; Min</span><span class="unit">&times;10&#8315;&#8311; m&sup2;/s</span></label>
+              <input type="number" id="cy-d-min" value="3.5" min="1.5" max="10.0" step="0.5" />
+            </div>
+            <div class="field">
+              <label for="cy-d-max"><span>&delta; Max</span><span class="unit">&times;10&#8315;&#8311; m&sup2;/s</span></label>
+              <input type="number" id="cy-d-max" value="7.5" min="2.0" max="12.0" step="0.5" />
+            </div>
+          </div>
+        </div>
+
+        <div class="rail-sec">
+          <div class="sec-head">
+            <span id="cy-sculpt-title">24-Hr Profile</span>
+            <span id="cy-lf-readout">LF 0.31</span>
+          </div>
+          <div class="seg" id="cy-circuit-tabs" style="margin-bottom:8px;"></div>
+          <div class="profile-sculptor" id="cy-sculptor" aria-label="24-hour current profile editor"></div>
+          <div class="hour-ticks">
+            <span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>23:00</span>
+          </div>
+        </div>
+      </aside>
+
+      <div class="stage">
+        <div class="kpi-strip">
+          <div class="kpi-cell">
+            <div class="kpi-label">Certified Cyclic Peak (UB)</div>
+            <div class="kpi-val" id="cy-kpi-peak">--</div>
+            <div class="kpi-sub" id="cy-kpi-safe">--</div>
+          </div>
+          <div class="kpi-cell">
+            <div class="kpi-label">Steady-State NEC Baseline</div>
+            <div class="kpi-val" id="cy-kpi-steady">--</div>
+            <div class="kpi-sub">Continuous peak at &rho; max</div>
+          </div>
+          <div class="kpi-cell">
+            <div class="kpi-label">Soil Heat-Sponge Credit</div>
+            <div class="kpi-val" id="cy-kpi-credit">--</div>
+            <div class="kpi-sub" id="cy-kpi-mfactor">--</div>
+          </div>
+          <div class="kpi-cell">
+            <div class="kpi-label">Worst-Case Soil Corner</div>
+            <div class="kpi-val" id="cy-kpi-corner">--</div>
+            <div class="kpi-sub" id="cy-kpi-err">--</div>
+          </div>
+        </div>
+
+        <div class="vis-grid">
+          <div class="vis-pane">
+            <div class="pane-bar">
+              <span class="pane-title">24-Hour Temperature Envelope</span>
+              <span class="pane-meta" id="cy-hover-readout">Band: [&rho; min .. &rho; max]</span>
+            </div>
+            <div class="svg-box" id="cy-svg-24h"></div>
+          </div>
+
+          <div class="vis-pane">
+            <div class="pane-bar">
+              <span class="pane-title">Peak Temp vs. Burial Depth</span>
+              <span class="pane-meta" id="cy-tau-readout">y = 0.50 m &rarr; 2.50 m</span>
+            </div>
+            <div class="svg-box" id="cy-svg-depth"></div>
+          </div>
+        </div>
+
+        <div class="table-sec">
+          <div class="pane-bar">
+            <span class="pane-title">Certified IEC 60853 Circuit Summary</span>
+            <span class="pane-meta" id="cy-perf-meta">--</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Circuit</th>
+                  <th class="left">Slot</th>
+                  <th>Peak Amps</th>
+                  <th>Daily LF</th>
+                  <th>Steady Worst &deg;C</th>
+                  <th>Certified Cyclic &deg;C</th>
+                  <th>Peak Hour</th>
+                  <th>Cyclic Credit</th>
+                  <th>M_cyclic</th>
+                  <th>Headroom</th>
+                </tr>
+              </thead>
+              <tbody id="cy-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script>
+// ============================================================================
+// EXACT IEEE-754 f64 MIRROR OF `ductbank-opt` AND `cyclic-thermal` RUST CRATES
+// ============================================================================
+
+const PI = Math.PI;
+const EULER_GAMMA = 0.577215664901532860606512090082402431;
+const EPS_HALF = Number.EPSILON * 0.5; // 2^-53
+
+// --- 1. Neher-McGrath / IEC 60287 Physics & Exact Branch-and-Bound ---
+
+function concreteEquivalentRadius(widthM, heightM) {
+  const a = widthM <= heightM ? widthM : heightM;
+  const b = widthM <= heightM ? heightM : widthM;
+  const ratio = a / b;
+  const lnRb = 0.5 * ratio * (4.0 / PI - ratio) * Math.log(1.0 + (b / a) * (b / a)) + Math.log(0.5 * a);
+  return Math.exp(lnRb);
+}
+
+function earthGeometricFactor(depthM, radiusM) {
+  const u = depthM / radiusM;
+  return Math.log(u + Math.sqrt(u * u - 1.0));
+}
+
+function neherMcGrathLossFactor(lf) {
+  return 0.3 * lf + 0.7 * lf * lf;
+}
+
+function solveLinearSystem(aIn, rhsIn) {
+  const n = rhsIn.length;
+  const a = new Array(n);
+  const b = new Float64Array(n);
+  for (let i = 0; i < n; i++) {
+    a[i] = Float64Array.from(aIn[i]);
+    b[i] = rhsIn[i];
+  }
+  for (let col = 0; col < n; col++) {
+    let pivotRow = col;
+    let maxVal = Math.abs(a[col][col]);
+    for (let r = col + 1; r < n; r++) {
+      const v = Math.abs(a[r][col]);
+      if (v > maxVal) {
+        maxVal = v;
+        pivotRow = r;
+      }
+    }
+    if (maxVal < 1e-14 || !Number.isFinite(maxVal)) {
+      return null;
+    }
+    if (pivotRow !== col) {
+      const tmpRow = a[col]; a[col] = a[pivotRow]; a[pivotRow] = tmpRow;
+      const tmpB = b[col]; b[col] = b[pivotRow]; b[pivotRow] = tmpB;
+    }
+    const pivot = a[col][col];
+    const pRow = a[col];
+    for (let r = col + 1; r < n; r++) {
+      const rRow = a[r];
+      const factor = rRow[col] / pivot;
+      rRow[col] = 0.0;
+      for (let c = col + 1; c < n; c++) {
+        rRow[c] -= factor * pRow[c];
+      }
+      b[r] -= factor * b[col];
+    }
+  }
+  const x = new Float64Array(n);
+  for (let r = n - 1; r >= 0; r--) {
+    let sum = b[r];
+    const rRow = a[r];
+    for (let c = r + 1; c < n; c++) {
+      sum -= rRow[c] * x[c];
+    }
+    x[r] = sum / rRow[r];
+  }
+  return x;
+}
+
+function buildThermalModel(problem) {
+  const m = problem.slots.length;
+  const kLen = problem.circuits.length;
+  const twoPi = 2.0 * PI;
+
+  let rhoInner = problem.rho_soil_km_per_w;
+  let envCorrection = 0.0;
+  if (problem.concrete_envelope) {
+    const env = problem.concrete_envelope;
+    const rb = concreteEquivalentRadius(env.width_m, env.height_m);
+    if (env.center_depth_m <= rb) {
+      throw new Error(`Concrete center depth (${env.center_depth_m.toFixed(2)}m) must exceed equivalent radius (${rb.toFixed(2)}m)`);
+    }
+    const gb = earthGeometricFactor(env.center_depth_m, rb);
+    rhoInner = env.rho_concrete_km_per_w;
+    envCorrection = ((problem.rho_soil_km_per_w - env.rho_concrete_km_per_w) / twoPi) * gb;
+  }
+
+  const rEarthSelf = new Float64Array(m);
+  for (let i = 0; i < m; i++) {
+    const s = problem.slots[i];
+    const gSelf = earthGeometricFactor(s.y_depth_m, s.outer_radius_m);
+    const rExt = (rhoInner / twoPi) * gSelf + envCorrection;
+    if (rExt < 0.0) throw new Error(`Negative external self resistance on slot ${s.id}`);
+    rEarthSelf[i] = rExt;
+  }
+
+  const rMutual = Array.from({ length: m }, () => new Float64Array(m));
+  for (let i = 0; i < m; i++) {
+    const si = problem.slots[i];
+    for (let j = i + 1; j < m; j++) {
+      const sj = problem.slots[j];
+      const dx = si.x_m - sj.x_m;
+      const dy = si.y_depth_m - sj.y_depth_m;
+      const sy = si.y_depth_m + sj.y_depth_m;
+      const dIj = Math.sqrt(dx * dx + dy * dy);
+      const dpIj = Math.sqrt(dx * dx + sy * sy);
+      const rIj = Math.max(0.0, (rhoInner / twoPi) * Math.log(dpIj / dIj) + envCorrection);
+      rMutual[i][j] = rIj;
+      rMutual[j][i] = rIj;
+    }
+  }
+
+  // Pre-sort slot indices by ascending rMutual[s][u] once per slot (zero inner-loop sorts in B&B)
+  const rMutualOrder = Array.from({ length: m }, (_, s) => {
+    const idx = Array.from({ length: m }, (__, u) => u);
+    idx.sort((a, b) => rMutual[s][a] - rMutual[s][b] || a - b);
+    return Int32Array.from(idx);
+  });
+
+  const w0 = new Float64Array(kLen);
+  const beta = new Float64Array(kLen);
+  const lossFactor = new Float64Array(kLen);
+  const rInternal = new Float64Array(kLen);
+  const tMax = new Float64Array(kLen);
+
+  for (let k = 0; k < kLen; k++) {
+    const c = problem.circuits[k];
+    if (c.fixed_heat_w_per_m != null) {
+      w0[k] = c.fixed_heat_w_per_m;
+      beta[k] = 0.0;
+    } else {
+      const nCond = c.conductors_per_duct;
+      const scMult = c.shield_conduit_loss_mult ?? 1.0;
+      const yc = c.skin_proximity_yc ?? 0.0;
+      const diel = c.dielectric_loss_w_per_m ?? 0.0;
+      const aK = nCond * c.load_current_a * c.load_current_a * c.r_dc20_ohm_per_m * (1.0 + yc) * scMult;
+      beta[k] = aK * c.temp_coeff_alpha20;
+      w0[k] = diel + aK * (1.0 - 20.0 * c.temp_coeff_alpha20);
+    }
+    lossFactor[k] = neherMcGrathLossFactor(c.load_factor ?? 1.0);
+    rInternal[k] = c.r_internal_km_per_w;
+    tMax[k] = c.t_max_c;
+  }
+
+  return {
+    ambientTempC: problem.ambient_temp_c,
+    rEarthSelf,
+    rMutual,
+    rMutualOrder,
+    w0,
+    beta,
+    lossFactor,
+    rInternal,
+    tMax,
+    evaluateAssignment(slotOfCircuit) {
+      const n = slotOfCircuit.length;
+      const a = Array.from({ length: n }, () => new Float64Array(n));
+      const rhs = new Float64Array(n);
+      rhs.fill(this.ambientTempC);
+
+      for (let i = 0; i < n; i++) {
+        const si = slotOfCircuit[i];
+        const rSelf = this.rInternal[i] + this.rEarthSelf[si];
+        a[i][i] = 1.0 - rSelf * this.beta[i];
+        rhs[i] += rSelf * this.w0[i];
+        for (let j = 0; j < n; j++) {
+          if (i !== j) {
+            const sj = slotOfCircuit[j];
+            const mIj = this.rMutual[si][sj] * this.lossFactor[j];
+            a[i][j] = -mIj * this.beta[j];
+            rhs[i] += mIj * this.w0[j];
+          }
+        }
+      }
+
+      const temps = solveLinearSystem(a, rhs);
+      if (!temps) return null;
+      for (let i = 0; i < n; i++) {
+        if (!Number.isFinite(temps[i]) || temps[i] < this.ambientTempC - 1e-6) return null;
+      }
+
+      const heats = new Float64Array(n);
+      for (let i = 0; i < n; i++) {
+        const wI = this.w0[i] + this.beta[i] * temps[i];
+        if (wI < -1e-9) return null;
+        heats[i] = Math.max(0.0, wI);
+      }
+
+      const mutualRises = new Float64Array(n);
+      let maxAbsSum = 0.0;
+      let maxResidual = 0.0;
+      for (let i = 0; i < n; i++) {
+        const si = slotOfCircuit[i];
+        const rSelf = this.rInternal[i] + this.rEarthSelf[si];
+        let mutRise = 0.0;
+        let absSum = Math.abs(this.ambientTempC) + Math.abs(rSelf * heats[i]);
+        for (let j = 0; j < n; j++) {
+          if (i !== j) {
+            const sj = slotOfCircuit[j];
+            const contrib = this.rMutual[si][sj] * this.lossFactor[j] * heats[j];
+            mutRise += contrib;
+            absSum += Math.abs(contrib);
+          }
+        }
+        mutualRises[i] = mutRise;
+        if (absSum > maxAbsSum) maxAbsSum = absSum;
+        const recomputedT = this.ambientTempC + rSelf * heats[i] + mutRise;
+        const res = Math.abs(temps[i] - recomputedT);
+        if (res > maxResidual) maxResidual = res;
+      }
+
+      const highamGamma = Math.pow(1.0 + EPS_HALF, n + 1) - 1.0;
+      const highamBound = highamGamma * maxAbsSum + maxResidual;
+      return { temps, heats, mutualRises, highamBound };
+    },
+    ratedAmpacityA(circuit, slotIdx, mutualTempRiseC) {
+      if (circuit.fixed_heat_w_per_m != null || circuit.conductors_per_duct === 0 || circuit.r_dc20_ohm_per_m <= 0.0) {
+        return circuit.load_current_a;
+      }
+      const rSelf = circuit.r_internal_km_per_w + this.rEarthSelf[slotIdx];
+      if (rSelf <= 0.0) return Infinity;
+      const availDeltaT = circuit.t_max_c - this.ambientTempC - mutualTempRiseC;
+      if (availDeltaT <= 0.0) return 0.0;
+      const diel = circuit.dielectric_loss_w_per_m ?? 0.0;
+      const wOhmicMax = (availDeltaT / rSelf) - diel;
+      if (wOhmicMax <= 0.0) return 0.0;
+      const yc = circuit.skin_proximity_yc ?? 0.0;
+      const scMult = circuit.shield_conduit_loss_mult ?? 1.0;
+      const rAcTmax = circuit.r_dc20_ohm_per_m * (1.0 + circuit.temp_coeff_alpha20 * (circuit.t_max_c - 20.0)) * (1.0 + yc);
+      const denom = circuit.conductors_per_duct * rAcTmax * scMult;
+      if (denom <= 0.0) return 0.0;
+      return Math.sqrt(wOhmicMax / denom);
+    }
+  };
+}
+
+function circuitSigKey(c) {
+  return [
+    c.conductors_per_duct,
+    c.load_current_a,
+    c.r_dc20_ohm_per_m,
+    c.temp_coeff_alpha20,
+    c.skin_proximity_yc ?? 0.0,
+    c.dielectric_loss_w_per_m ?? 0.0,
+    c.shield_conduit_loss_mult ?? 1.0,
+    c.r_internal_km_per_w,
+    c.t_max_c,
+    c.load_factor ?? 1.0,
+    c.fixed_heat_w_per_m ?? "NONE"
+  ].join("|");
+}
+
+function solveDuctBank(problem) {
+  const t0 = performance.now();
+  const model = buildThermalModel(problem);
+  const nSlots = problem.slots.length;
+  const nCircuits = problem.circuits.length;
+  const objective = problem.objective || "min_peak_temp";
+  const timeLimitMs = problem.time_limit_ms ?? 5000;
+  const gapTol = problem.gap_tol_c ?? 1e-4;
+
+  const circuitIdToIdx = new Map();
+  for (let k = 0; k < nCircuits; k++) {
+    circuitIdToIdx.set(problem.circuits[k].id, k);
+  }
+
+  const pinnedSlot = new Array(nCircuits).fill(null);
+  const slotUsedByPin = new Array(nSlots).fill(false);
+  const slotForbidden = new Array(nSlots).fill(false);
+  const freeSlots = [];
+
+  for (let s = 0; s < nSlots; s++) {
+    const slot = problem.slots[s];
+    slotForbidden[s] = Boolean(slot.forbidden);
+    if (slot.pinned_circuit) {
+      if (slot.forbidden) return infeasibleDuctBank(t0);
+      const k = circuitIdToIdx.get(slot.pinned_circuit);
+      if (k === undefined || pinnedSlot[k] !== null) return infeasibleDuctBank(t0);
+      pinnedSlot[k] = s;
+      slotUsedByPin[s] = true;
+    } else if (!slot.forbidden) {
+      freeSlots.push(s);
+    }
+  }
+
+  const unpinned = [];
+  for (let k = 0; k < nCircuits; k++) {
+    if (pinnedSlot[k] === null) unpinned.push(k);
+  }
+  if (freeSlots.length < unpinned.length) return infeasibleDuctBank(t0);
+
+  unpinned.sort((a, b) => {
+    const wa = model.w0[a] + model.beta[a] * model.tMax[a];
+    const wb = model.w0[b] + model.beta[b] * model.tMax[b];
+    if (wb !== wa) return wb - wa;
+    const sa = circuitSigKey(problem.circuits[a]);
+    const sb = circuitSigKey(problem.circuits[b]);
+    if (sa !== sb) return sa < sb ? -1 : 1;
+    return a - b;
+  });
+
+  const symPrev = new Array(unpinned.length).fill(null);
+  for (let pos = 1; pos < unpinned.length; pos++) {
+    if (circuitSigKey(problem.circuits[unpinned[pos - 1]]) === circuitSigKey(problem.circuits[unpinned[pos]])) {
+      symPrev[pos] = pos - 1;
+    }
+  }
+
+  function evaluateObj(assign) {
+    const ev = model.evaluateAssignment(assign);
+    if (!ev) return null;
+    let peak = -Infinity;
+    for (let i = 0; i < ev.temps.length; i++) {
+      if (ev.temps[i] > peak) peak = ev.temps[i];
+    }
+    if (objective === "min_peak_temp") return [peak, 0.0];
+    let minMargin = Infinity;
+    for (let k = 0; k < nCircuits; k++) {
+      const c = problem.circuits[k];
+      if (ev.temps[k] > c.t_max_c + 1e-9) return null;
+      if (c.load_current_a > 0.0) {
+        const ir = model.ratedAmpacityA(c, assign[k], ev.mutualRises[k]);
+        const mg = ir / c.load_current_a;
+        if (mg < minMargin) minMargin = mg;
+      }
+    }
+    if (!Number.isFinite(minMargin)) minMargin = 1.0;
+    return [peak, minMargin];
+  }
+
+  // Greedy warm start + 2-opt
+  let bestAssignment = null;
+  let bestPeakTemp = Infinity;
+  let bestMargin = -Infinity;
+
+  {
+    const assign = pinnedSlot.slice();
+    const avail = freeSlots.slice();
+    for (const k of unpinned) {
+      const wK = Math.max(0.0, model.w0[k] + model.beta[k] * model.tMax[k]);
+      let bestPos = 0;
+      let bestScore = Infinity;
+      for (let idx = 0; idx < avail.length; idx++) {
+        const s = avail[idx];
+        let score = (model.rInternal[k] + model.rEarthSelf[s]) * wK;
+        for (let j = 0; j < nCircuits; j++) {
+          if (assign[j] !== null) {
+            const wJ = Math.max(0.0, model.w0[j] + model.beta[j] * model.tMax[j]);
+            score += model.rMutual[s][assign[j]] * model.lossFactor[j] * wJ;
+          }
+        }
+        if (score < bestScore) {
+          bestScore = score;
+          bestPos = idx;
+        }
+      }
+      assign[k] = avail.splice(bestPos, 1)[0];
+    }
+    const warm = assign.slice();
+    let curObj = evaluateObj(warm);
+    if (curObj) {
+      const isBetter = (cand, best) =>
+        objective === "min_peak_temp" ? cand[0] < best[0] - 1e-12 : cand[1] > best[1] + 1e-12;
+      for (let iter = 0; iter < 64; iter++) {
+        let improved = false;
+        for (let i = 0; i < nCircuits; i++) {
+          if (pinnedSlot[i] !== null) continue;
+          for (let j = i + 1; j < nCircuits; j++) {
+            if (pinnedSlot[j] !== null) continue;
+            const tmp = warm[i]; warm[i] = warm[j]; warm[j] = tmp;
+            const obj = evaluateObj(warm);
+            if (obj && isBetter(obj, curObj)) {
+              curObj = obj;
+              improved = true;
+              continue;
+            }
+            const tmp2 = warm[i]; warm[i] = warm[j]; warm[j] = tmp2;
+          }
+        }
+        for (let i = 0; i < nCircuits; i++) {
+          if (pinnedSlot[i] !== null) continue;
+          const oldS = warm[i];
+          for (const s of freeSlots) {
+            if (warm.includes(s)) continue;
+            warm[i] = s;
+            const obj = evaluateObj(warm);
+            if (obj && isBetter(obj, curObj)) {
+              curObj = obj;
+              improved = true;
+              break;
+            }
+            warm[i] = oldS;
+          }
+        }
+        if (!improved) break;
+      }
+      bestAssignment = warm;
+      bestPeakTemp = curObj[0];
+      bestMargin = curObj[1];
+    }
+  }
+
+  const currentAssign = pinnedSlot.slice();
+  const slotTaken = new Array(nSlots);
+  for (let s = 0; s < nSlots; s++) slotTaken[s] = slotForbidden[s] || slotUsedByPin[s];
+
+  let timedOut = false;
+  let nodesExplored = 0;
+  let worstOpenTempLb = Infinity;
+  let worstOpenMarginUb = -Infinity;
+
+  function computeNodeBound(assign, taken, depth) {
+    const curFree = [];
+    for (let s = 0; s < nSlots; s++) if (!taken[s]) curFree.push(s);
+    const uCnt = unpinned.length - depth;
+
+    const tLo = new Float64Array(nCircuits);
+    const tNext = new Float64Array(nCircuits);
+    tLo.fill(model.ambientTempC);
+    const mutLb = new Float64Array(nCircuits);
+    const wLo = new Float64Array(nCircuits);
+    const muWLo = new Float64Array(nCircuits);
+    const unassignedHeatsDesc = new Float64Array(uCnt);
+
+    for (let pass = 0; pass < 2; pass++) {
+      for (let k = 0; k < nCircuits; k++) {
+        wLo[k] = Math.max(0.0, model.w0[k] + model.beta[k] * tLo[k]);
+        muWLo[k] = model.lossFactor[k] * wLo[k];
+      }
+      for (let i = 0; i < uCnt; i++) unassignedHeatsDesc[i] = muWLo[unpinned[depth + i]];
+      // Native C++ Float64Array sort ascending, then read backwards for descending
+      unassignedHeatsDesc.sort();
+      tNext.fill(model.ambientTempC);
+
+      for (let k = 0; k < nCircuits; k++) {
+        const sk = assign[k];
+        if (sk !== null) {
+          let mRise = 0.0;
+          const rRow = model.rMutual[sk];
+          for (let j = 0; j < nCircuits; j++) {
+            if (j !== k && assign[j] !== null) {
+              mRise += rRow[assign[j]] * muWLo[j];
+            }
+          }
+          if (uCnt > 0) {
+            const ord = model.rMutualOrder[sk];
+            let picked = 0;
+            for (let oi = 0; oi < nSlots && picked < uCnt; oi++) {
+              const sf = ord[oi];
+              if (!taken[sf]) {
+                mRise += rRow[sf] * unassignedHeatsDesc[uCnt - 1 - picked];
+                picked++;
+              }
+            }
+          }
+          mutLb[k] = mRise;
+          tNext[k] = model.ambientTempC + (model.rInternal[k] + model.rEarthSelf[sk]) * wLo[k] + mRise;
+        }
+      }
+
+      for (let uIdx = 0; uIdx < uCnt; uIdx++) {
+        const k = unpinned[depth + uIdx];
+        const kMuW = muWLo[k];
+        // Find index in sorted unassignedHeatsDesc to skip self
+        let skipIdx = -1;
+        for (let si = uCnt - 1; si >= 0; si--) {
+          if (unassignedHeatsDesc[si] === kMuW) { skipIdx = si; break; }
+        }
+
+        let bestTK = Infinity;
+        let bestMK = Infinity;
+        for (let fi = 0; fi < curFree.length; fi++) {
+          const sf = curFree[fi];
+          const rRow = model.rMutual[sf];
+          let mRise = 0.0;
+          for (let j = 0; j < nCircuits; j++) {
+            if (assign[j] !== null) mRise += rRow[assign[j]] * muWLo[j];
+          }
+          if (uCnt > 1) {
+            const ord = model.rMutualOrder[sf];
+            let picked = 0;
+            let hCursor = uCnt - 1;
+            for (let oi = 0; oi < nSlots && picked < uCnt - 1; oi++) {
+              const s2 = ord[oi];
+              if (s2 !== sf && !taken[s2]) {
+                if (hCursor === skipIdx) hCursor--;
+                mRise += rRow[s2] * unassignedHeatsDesc[hCursor];
+                hCursor--;
+                picked++;
+              }
+            }
+          }
+          const tCand = model.ambientTempC + (model.rInternal[k] + model.rEarthSelf[sf]) * wLo[k] + mRise;
+          if (tCand < bestTK) bestTK = tCand;
+          if (mRise < bestMK) bestMK = mRise;
+        }
+        mutLb[k] = bestMK;
+        tNext[k] = bestTK;
+      }
+      tLo.set(tNext);
+    }
+
+    let peakLb = -Infinity;
+    for (let k = 0; k < nCircuits; k++) if (tLo[k] > peakLb) peakLb = tLo[k];
+
+    let marginUb = Infinity;
+    let bestFreeSlot = curFree[0] ?? 0;
+    for (let fi = 1; fi < curFree.length; fi++) {
+      if (model.rEarthSelf[curFree[fi]] < model.rEarthSelf[bestFreeSlot]) bestFreeSlot = curFree[fi];
+    }
+    for (let k = 0; k < nCircuits; k++) {
+      const c = problem.circuits[k];
+      if (tLo[k] > c.t_max_c + 1e-9) return [peakLb, -Infinity];
+      if (c.load_current_a > 0.0) {
+        const bSlot = assign[k] !== null ? assign[k] : bestFreeSlot;
+        const iUb = model.ratedAmpacityA(c, bSlot, mutLb[k]);
+        const mUb = iUb / c.load_current_a;
+        if (mUb < marginUb) marginUb = mUb;
+      }
+    }
+    if (!Number.isFinite(marginUb)) marginUb = 1.0;
+    return [peakLb, marginUb];
+  }
+
+  const [rootTempLb, rootMarginUb] = computeNodeBound(currentAssign, slotTaken, 0);
+
+  function branch(depth) {
+    if (timedOut) return;
+    nodesExplored++;
+    if ((nodesExplored & 255) === 0 && (performance.now() - t0) >= timeLimitMs) {
+      timedOut = true;
+      const [tlb, mub] = computeNodeBound(currentAssign, slotTaken, depth);
+      if (tlb < worstOpenTempLb) worstOpenTempLb = tlb;
+      if (mub > worstOpenMarginUb) worstOpenMarginUb = mub;
+      return;
+    }
+
+    if (depth === unpinned.length) {
+      const full = currentAssign.slice();
+      const ev = model.evaluateAssignment(full);
+      if (ev) {
+        let peak = -Infinity;
+        for (let i = 0; i < ev.temps.length; i++) if (ev.temps[i] > peak) peak = ev.temps[i];
+        if (objective === "min_peak_temp") {
+          if (peak < bestPeakTemp) {
+            bestPeakTemp = peak;
+            bestAssignment = full;
+          }
+        } else {
+          let feasible = true;
+          let minMg = Infinity;
+          for (let k = 0; k < nCircuits; k++) {
+            const c = problem.circuits[k];
+            if (ev.temps[k] > c.t_max_c + 1e-9) { feasible = false; break; }
+            if (c.load_current_a > 0.0) {
+              const ir = model.ratedAmpacityA(c, full[k], ev.mutualRises[k]);
+              const mg = ir / c.load_current_a;
+              if (mg < minMg) minMg = mg;
+            }
+          }
+          if (!Number.isFinite(minMg)) minMg = 1.0;
+          if (feasible && minMg > bestMargin) {
+            bestMargin = minMg;
+            bestPeakTemp = peak;
+            bestAssignment = full;
+          }
+        }
+      }
+      return;
+    }
+
+    const [nodeTempLb, nodeMarginUb] = computeNodeBound(currentAssign, slotTaken, depth);
+    if (objective === "min_peak_temp") {
+      if (nodeTempLb >= bestPeakTemp - gapTol) return;
+    } else {
+      if (nodeMarginUb <= bestMargin + gapTol) return;
+    }
+
+    const k = unpinned[depth];
+    const minSlotIdx = symPrev[depth] !== null ? currentAssign[unpinned[symPrev[depth]]] + 1 : 0;
+    const wK = Math.max(0.0, model.w0[k] + model.beta[k] * model.ambientTempC);
+    const candidates = [];
+    for (let s = minSlotIdx; s < nSlots; s++) {
+      if (slotTaken[s]) continue;
+      let score = (model.rInternal[k] + model.rEarthSelf[s]) * wK;
+      for (let j = 0; j < nCircuits; j++) {
+        if (currentAssign[j] !== null) {
+          const wJ = Math.max(0.0, model.w0[j] + model.beta[j] * model.ambientTempC);
+          score += model.rMutual[s][currentAssign[j]] * model.lossFactor[j] * wJ;
+        }
+      }
+      candidates.push([score, s]);
+    }
+    candidates.sort((a, b) => a[0] - b[0]);
+
+    for (let ci = 0; ci < candidates.length; ci++) {
+      const s = candidates[ci][1];
+      currentAssign[k] = s;
+      slotTaken[s] = true;
+      branch(depth + 1);
+      slotTaken[s] = false;
+      currentAssign[k] = null;
+      if (timedOut) {
+        if (nodeTempLb < worstOpenTempLb) worstOpenTempLb = nodeTempLb;
+        if (nodeMarginUb > worstOpenMarginUb) worstOpenMarginUb = nodeMarginUb;
+        return;
+      }
+    }
+  }
+
+  if (unpinned.length > 0) {
+    branch(0);
+  } else if (!bestAssignment) {
+    const fixed = currentAssign.slice();
+    const obj = evaluateObj(fixed);
+    if (obj) {
+      bestAssignment = fixed;
+      bestPeakTemp = obj[0];
+      bestMargin = obj[1];
+    }
+  }
+
+  const elapsedMs = performance.now() - t0;
+  if (!bestAssignment) {
+    return {
+      status: "INFEASIBLE",
+      assignment: [],
+      peak_temp_c: NaN,
+      certified_lower_bound_c: rootTempLb,
+      optimality_gap_c: NaN,
+      min_ampacity_margin: null,
+      certified_upper_bound_margin: null,
+      higham_f64_error_bound_c: 0.0,
+      per_circuit: [],
+      nodes_explored: nodesExplored,
+      elapsed_ms: elapsedMs
+    };
+  }
+
+  const ev = model.evaluateAssignment(bestAssignment);
+  let peakTemp = -Infinity;
+  for (let i = 0; i < ev.temps.length; i++) if (ev.temps[i] > peakTemp) peakTemp = ev.temps[i];
+
+  const assignment = [];
+  const perCircuit = [];
+  let minMarginActual = Infinity;
+  for (let k = 0; k < nCircuits; k++) {
+    const c = problem.circuits[k];
+    const s = bestAssignment[k];
+    const iRated = model.ratedAmpacityA(c, s, ev.mutualRises[k]);
+    if (c.load_current_a > 0.0) {
+      const mg = iRated / c.load_current_a;
+      if (mg < minMarginActual) minMarginActual = mg;
+    }
+    assignment.push({ circuit_id: c.id, slot_id: problem.slots[s].id });
+    perCircuit.push({
+      circuit_id: c.id,
+      slot_id: problem.slots[s].id,
+      conductor_temp_c: ev.temps[k],
+      t_max_c: c.t_max_c,
+      headroom_c: c.t_max_c - ev.temps[k],
+      rated_ampacity_a: iRated,
+      total_heat_w_per_m: ev.heats[k],
+      mutual_temp_rise_c: ev.mutualRises[k],
+      self_temp_rise_c: ev.temps[k] - model.ambientTempC - ev.mutualRises[k]
+    });
+  }
+
+  let status = "PROVEN_OPTIMAL";
+  let certLb = peakTemp;
+  let gap = 0.0;
+  let marginOut = Number.isFinite(minMarginActual) ? minMarginActual : 1.0;
+  let marginUbOut = null;
+
+  if (objective === "min_peak_temp") {
+    if (timedOut) {
+      certLb = Math.max(rootTempLb, Math.min(worstOpenTempLb, peakTemp));
+      gap = Math.max(0.0, peakTemp - certLb);
+      status = gap <= gapTol ? "PROVEN_OPTIMAL" : "CERTIFIED_GAP";
+    }
+  } else {
+    if (!timedOut) {
+      marginUbOut = marginOut;
+    } else {
+      marginUbOut = Math.min(rootMarginUb, Math.max(worstOpenMarginUb, marginOut));
+      gap = Math.max(0.0, marginUbOut - marginOut);
+      status = gap <= gapTol ? "PROVEN_OPTIMAL" : "CERTIFIED_GAP";
+      certLb = Math.min(rootTempLb, peakTemp);
+    }
+  }
+
+  return {
+    status,
+    assignment,
+    peak_temp_c: peakTemp,
+    certified_lower_bound_c: certLb,
+    optimality_gap_c: gap,
+    min_ampacity_margin: marginOut,
+    certified_upper_bound_margin: marginUbOut,
+    higham_f64_error_bound_c: ev.highamBound,
+    per_circuit: perCircuit,
+    nodes_explored: nodesExplored,
+    elapsed_ms: elapsedMs
+  };
+}
+
+function infeasibleDuctBank(t0) {
+  return {
+    status: "INFEASIBLE",
+    assignment: [],
+    peak_temp_c: NaN,
+    certified_lower_bound_c: Infinity,
+    optimality_gap_c: NaN,
+    min_ampacity_margin: null,
+    certified_upper_bound_margin: null,
+    higham_f64_error_bound_c: 0.0,
+    per_circuit: [],
+    nodes_explored: 0,
+    elapsed_ms: performance.now() - t0
+  };
+}
+
+function evaluateSequentialBaseline(problem) {
+  const model = buildThermalModel(problem);
+  const availSlots = [];
+  for (let s = 0; s < problem.slots.length; s++) {
+    if (!problem.slots[s].forbidden) availSlots.push(s);
+  }
+  if (availSlots.length < problem.circuits.length) return null;
+  const assign = availSlots.slice(0, problem.circuits.length);
+  const ev = model.evaluateAssignment(assign);
+  if (!ev) return null;
+  let peak = -Infinity;
+  const perCircuit = [];
+  for (let k = 0; k < problem.circuits.length; k++) {
+    const c = problem.circuits[k];
+    const s = assign[k];
+    if (ev.temps[k] > peak) peak = ev.temps[k];
+    perCircuit.push({
+      circuit_id: c.id,
+      slot_id: problem.slots[s].id,
+      conductor_temp_c: ev.temps[k],
+      rated_ampacity_a: model.ratedAmpacityA(c, s, ev.mutualRises[k]),
+      mutual_temp_rise_c: ev.mutualRises[k]
+    });
+  }
+  return { peak_temp_c: peak, per_circuit: perCircuit };
+}
+
+// --- 2. IEC 60853-2 Transient / Cyclic Soil-Uncertainty Bounds (`cyclic-thermal`) ---
+
+function expIntE1(x) {
+  if (x > 700.0) return 0.0;
+  if (x <= 1.0) {
+    let sum = 0.0;
+    let term = 1.0;
+    for (let k = 1; k <= 32; k++) {
+      term *= -x / k;
+      const add = term / k;
+      sum += add;
+      if (Math.abs(add) < 1e-16 * (1.0 + Math.abs(sum))) break;
+    }
+    return -EULER_GAMMA - Math.log(x) - sum;
+  }
+  const tiny = 1e-300;
+  let b = x + 1.0;
+  let c = 1.0 / tiny;
+  let d = 1.0 / b;
+  let h = d;
+  for (let i = 1; i <= 200; i++) {
+    const a = -(i * i);
+    b += 2.0;
+    d = a * d + b;
+    if (Math.abs(d) < tiny) d = tiny;
+    c = b + a / c;
+    if (Math.abs(c) < tiny) c = tiny;
+    d = 1.0 / d;
+    const del = d * c;
+    h *= del;
+    if (Math.abs(del - 1.0) < 1e-15) break;
+  }
+  return Math.exp(-x) * h;
+}
+
+function soilUnitStepResponse(tSec, rM, dPrimeM, deltaM2PerS) {
+  if (tSec <= 0.0) return 0.0;
+  const denom = 4.0 * deltaM2PerS * tSec;
+  const x1 = (rM * rM) / denom;
+  const x2 = (dPrimeM * dPrimeM) / denom;
+  return Math.max(0.0, expIntE1(x1) - expIntE1(x2)) / (4.0 * PI);
+}
+
+function soilUnitSteadyResistance(rM, dPrimeM) {
+  return Math.log(dPrimeM / rM) / (2.0 * PI);
+}
+
+function rcLadderBackwardEulerStep(stages, state, dt, wCond, tSurf, scratch) {
+  const l = stages.length;
+  if (l === 1) {
+    const r0 = stages[0].r_km_per_w;
+    const c0 = stages[0].c_j_per_km;
+    const alpha = dt / (c0 * r0);
+    state[0] = (state[0] + (dt / c0) * wCond + alpha * tSurf) / (1.0 + alpha);
+    return;
+  }
+  if (l === 2) {
+    // Zero-allocation exact Thomas elimination for 2-stage IEC 60853-2 ladder
+    const g0 = 1.0 / stages[0].r_km_per_w;
+    const g1 = 1.0 / stages[1].r_km_per_w;
+    const dtC0 = dt / stages[0].c_j_per_km;
+    const dtC1 = dt / stages[1].c_j_per_km;
+    const d0 = 1.0 + dtC0 * g0;
+    const u0 = -dtC0 * g0;
+    const r0 = state[0] + dtC0 * wCond;
+    const l1 = -dtC1 * g0;
+    let d1 = 1.0 + dtC1 * (g0 + g1);
+    let r1 = state[1] + dtC1 * g1 * tSurf;
+    const m = l1 / d0;
+    d1 -= m * u0;
+    r1 -= m * r0;
+    const s1 = r1 / d1;
+    state[1] = s1;
+    state[0] = (r0 - u0 * s1) / d0;
+    return;
+  }
+  const { lower, diag, upper, rhs } = scratch;
+  for (let i = 0; i < l; i++) {
+    const ci = stages[i].c_j_per_km;
+    const gRight = 1.0 / stages[i].r_km_per_w;
+    const gLeft = i > 0 ? 1.0 / stages[i - 1].r_km_per_w : 0.0;
+    const dtC = dt / ci;
+    diag[i] = 1.0 + dtC * (gLeft + gRight);
+    lower[i] = i > 0 ? -dtC * gLeft : 0.0;
+    upper[i] = i + 1 < l ? -dtC * gRight : 0.0;
+    rhs[i] = state[i] + (i === 0 ? dtC * wCond : 0.0) + (i + 1 === l ? dtC * gRight * tSurf : 0.0);
+  }
+  for (let i = 1; i < l; i++) {
+    const m = lower[i] / diag[i - 1];
+    diag[i] -= m * upper[i - 1];
+    rhs[i] -= m * rhs[i - 1];
+  }
+  state[l - 1] = rhs[l - 1] / diag[l - 1];
+  for (let i = l - 2; i >= 0; i--) {
+    state[i] = (rhs[i] - upper[i] * state[i + 1]) / diag[i];
+  }
+}
+
+function buildCyclicPairGeometry(problem) {
+  const slotMap = new Map();
+  for (let s = 0; s < problem.slots.length; s++) slotMap.set(problem.slots[s].id, s);
+  const nC = problem.circuits.length;
+  const slotOfC = new Array(nC);
+  for (let k = 0; k < nC; k++) {
+    slotOfC[k] = slotMap.get(problem.circuits[k].slot_id);
+  }
+  const geom = Array.from({ length: nC }, () => new Array(nC));
+  for (let k = 0; k < nC; k++) {
+    const sk = problem.slots[slotOfC[k]];
+    for (let j = 0; j < nC; j++) {
+      if (k === j) {
+        geom[k][j] = { rM: sk.outer_radius_m, dPrimeM: 2.0 * sk.y_depth_m };
+      } else {
+        const sj = problem.slots[slotOfC[j]];
+        const dx = sk.x_m - sj.x_m;
+        const dy = sk.y_depth_m - sj.y_depth_m;
+        const sy = sk.y_depth_m + sj.y_depth_m;
+        geom[k][j] = {
+          rM: Math.sqrt(dx * dx + dy * dy),
+          dPrimeM: Math.sqrt(dx * dx + sy * sy)
+        };
+      }
+    }
+  }
+  return geom;
+}
+
+function steadyStateWorstTemps(problem, geom, currentScale, rhoVal) {
+  const nC = problem.circuits.length;
+  const rho = rhoVal ?? problem.rho_soil_range_km_per_w[1];
+  const w0 = new Float64Array(nC);
+  const beta = new Float64Array(nC);
+  const rInt = new Float64Array(nC);
+
+  for (let k = 0; k < nC; k++) {
+    const c = problem.circuits[k];
+    let iPeak = 0.0;
+    for (let t = 0; t < c.load_profile_a.length; t++) {
+      if (c.load_profile_a[t] > iPeak) iPeak = c.load_profile_a[t];
+    }
+    iPeak *= currentScale;
+    const yc = c.skin_proximity_yc ?? 0.0;
+    const scMult = c.shield_conduit_loss_mult ?? 1.0;
+    const diel = c.dielectric_loss_w_per_m ?? 0.0;
+    const aK = c.conductors_per_duct * iPeak * iPeak * c.r_dc20_ohm_per_m * (1.0 + yc) * scMult;
+    beta[k] = aK * c.temp_coeff_alpha20;
+    w0[k] = diel + aK * (1.0 - 20.0 * c.temp_coeff_alpha20);
+    let rSum = 0.0;
+    for (const st of c.rc_ladder) rSum += st.r_km_per_w;
+    rInt[k] = rSum;
+  }
+
+  let temps = new Float64Array(nC);
+  temps.fill(problem.ambient_temp_c);
+  for (let iter = 0; iter < 200; iter++) {
+    const nextT = new Float64Array(nC);
+    let maxDiff = 0.0;
+    for (let k = 0; k < nC; k++) {
+      let rise = 0.0;
+      for (let j = 0; j < nC; j++) {
+        const wJ = Math.max(0.0, w0[j] + beta[j] * temps[j]);
+        const rSoil = rho * soilUnitSteadyResistance(geom[k][j].rM, geom[k][j].dPrimeM);
+        const rTot = k === j ? rInt[k] + rSoil : rSoil;
+        rise += rTot * wJ;
+      }
+      nextT[k] = problem.ambient_temp_c + rise;
+      const d = Math.abs(nextT[k] - temps[k]);
+      if (d > maxDiff) maxDiff = d;
+    }
+    temps = nextT;
+    if (maxDiff < 1e-11) break;
+  }
+  return temps;
+}
+
+// Point-level LRU cache of folded Abel soil step-response kernels (bit-identical, scale-invariant)
+const CYCLIC_POINT_KERNEL_CACHE = new Map();
+
+function getPointKernel(r, dp, delta, rhoBound, period, dt, totalSteps) {
+  const key = `${r}|${dp}|${delta}|${rhoBound}|${period}|${dt}|${totalSteps}`;
+  const hit = CYCLIC_POINT_KERNEL_CACHE.get(key);
+  if (hit !== undefined) return hit;
+
+  const tSim = totalSteps * dt;
+  const fold = new Float64Array(period);
+  for (let m = 1; m < totalSteps; m++) {
+    const tM = m * dt;
+    fold[m % period] += rhoBound * soilUnitStepResponse(tM, r, dp, delta);
+  }
+  const gTsim = soilUnitStepResponse(tSim, r, dp, delta);
+  const gEnd = rhoBound * gTsim;
+  const gInf = soilUnitSteadyResistance(r, dp);
+  const rTail = rhoBound * Math.max(0.0, gInf - gTsim);
+  const entry = { fold, gEnd, rTail };
+
+  if (CYCLIC_POINT_KERNEL_CACHE.size >= 600) {
+    const oldest = CYCLIC_POINT_KERNEL_CACHE.keys().next().value;
+    CYCLIC_POINT_KERNEL_CACHE.delete(oldest);
+  }
+  CYCLIC_POINT_KERNEL_CACHE.set(key, entry);
+  return entry;
+}
+
+// Precompute folded Abel kernels for [deltaLo, deltaHi] at rhoBound (scale-invariant!)
+function precomputeSubintervalKernel(problem, geom, period, deltaLo, deltaHi, rhoBound) {
+  const nC = problem.circuits.length;
+  const dt = problem.dt_seconds;
+  const nCycles = problem.num_cycles_to_steady_periodic ?? 30;
+  const totalSteps = nCycles * period;
+
+  const gHiFold = Array.from({ length: nC }, () => new Array(nC));
+  const gLoFold = Array.from({ length: nC }, () => new Array(nC));
+  const gEndHi = Array.from({ length: nC }, () => new Float64Array(nC));
+  const rTail = Array.from({ length: nC }, () => new Float64Array(nC));
+
+  for (let k = 0; k < nC; k++) {
+    for (let j = 0; j < nC; j++) {
+      const r = geom[k][j].rM;
+      const dp = geom[k][j].dPrimeM;
+      const pkHi = getPointKernel(r, dp, deltaHi, rhoBound, period, dt, totalSteps);
+      const pkLo = deltaLo === deltaHi ? pkHi : getPointKernel(r, dp, deltaLo, rhoBound, period, dt, totalSteps);
+      gHiFold[k][j] = pkHi.fold;
+      gLoFold[k][j] = pkLo.fold;
+      gEndHi[k][j] = pkHi.gEnd;
+      rTail[k][j] = pkLo.rTail;
+    }
+  }
+
+  return { deltaLo, deltaHi, totalSteps, gHiFold, gLoFold, gEndHi, rTail };
+}
+
+function evaluateWithKernel(problem, kernel, period, currentScale) {
+  const nC = problem.circuits.length;
+  const dt = problem.dt_seconds;
+  const { deltaHi, totalSteps, gHiFold, gLoFold, gEndHi, rTail } = kernel;
+
+  const w0Step = Array.from({ length: nC }, () => new Float64Array(period));
+  const betaStep = Array.from({ length: nC }, () => new Float64Array(period));
+  for (let k = 0; k < nC; k++) {
+    const c = problem.circuits[k];
+    const yc = c.skin_proximity_yc ?? 0.0;
+    const scMult = c.shield_conduit_loss_mult ?? 1.0;
+    const diel = c.dielectric_loss_w_per_m ?? 0.0;
+    for (let t = 0; t < period; t++) {
+      const iT = c.load_profile_a[t] * currentScale;
+      const aKt = c.conductors_per_duct * iT * iT * c.r_dc20_ohm_per_m * (1.0 + yc) * scMult;
+      betaStep[k][t] = aKt * c.temp_coeff_alpha20;
+      w0Step[k][t] = diel + aKt * (1.0 - 20.0 * c.temp_coeff_alpha20);
+    }
+  }
+
+  let tCond = Array.from({ length: nC }, () => {
+    const arr = new Float64Array(period);
+    arr.fill(problem.ambient_temp_c);
+    return arr;
+  });
+  let tNext = Array.from({ length: nC }, () => new Float64Array(period));
+  const wProf = Array.from({ length: nC }, () => new Float64Array(period));
+  const dwProf = Array.from({ length: nC }, () => new Float64Array(period));
+  const wMax = new Float64Array(nC);
+  const tSurf = Array.from({ length: nC }, () => new Float64Array(period));
+  const soilPeak = new Float64Array(nC);
+  const tailBound = new Float64Array(nC);
+  const maxL = Math.max(...problem.circuits.map(c => c.rc_ladder.length));
+  const stateBuf = new Float64Array(maxL);
+  const triScratch = {
+    lower: new Float64Array(maxL),
+    diag: new Float64Array(maxL),
+    upper: new Float64Array(maxL),
+    rhs: new Float64Array(maxL)
+  };
+  let maxAbsSum = 0.0;
+
+  for (let fp = 0; fp < 80; fp++) {
+    wMax.fill(0.0);
+    for (let k = 0; k < nC; k++) {
+      const wp = wProf[k];
+      const tc = tCond[k];
+      const w0k = w0Step[k];
+      const bk = betaStep[k];
+      let wm = 0.0;
+      for (let t = 0; t < period; t++) {
+        const w = Math.max(0.0, w0k[t] + bk[t] * tc[t]);
+        wp[t] = w;
+        if (w > wm) wm = w;
+      }
+      wMax[k] = wm;
+      const dwp = dwProf[k];
+      for (let t = 0; t < period - 1; t++) dwp[t] = wp[t + 1] - wp[t];
+      dwp[period - 1] = wp[0] - wp[period - 1];
+    }
+
+    for (let k = 0; k < nC; k++) {
+      let tb = 0.0;
+      for (let j = 0; j < nC; j++) tb += rTail[k][j] * wMax[j];
+      tailBound[k] = tb;
+      let sp = 0.0;
+      const tsk = tSurf[k];
+      const absBase = Math.abs(problem.ambient_temp_c) + Math.abs(tb);
+      for (let t = 0; t < period; t++) {
+        let conv = 0.0;
+        let absS = absBase;
+        const boundaryIdx = t + 1 === period ? 0 : t + 1;
+        for (let j = 0; j < nC; j++) {
+          const wJ = wProf[j];
+          const dwJ = dwProf[j];
+          const bTerm = gEndHi[k][j] * wJ[boundaryIdx];
+          conv += bTerm;
+          absS += Math.abs(bTerm);
+          const hiArr = gHiFold[k][j];
+          const loArr = gLoFold[k][j];
+          let idxLo = t;
+          for (let lag = 0; lag < period; lag++) {
+            const dw = dwJ[idxLo];
+            const term = (dw >= 0.0 ? hiArr[lag] : loArr[lag]) * dw;
+            conv += term;
+            absS += Math.abs(term);
+            if (--idxLo < 0) idxLo = period - 1;
+          }
+        }
+        const soilRise = Math.max(0.0, conv) + tb;
+        if (soilRise > sp) sp = soilRise;
+        if (absS > maxAbsSum) maxAbsSum = absS;
+        tsk[t] = problem.ambient_temp_c + soilRise;
+      }
+      soilPeak[k] = sp;
+    }
+
+    const subSteps = 4;
+    const subDt = dt / subSteps;
+    let maxDiff = 0.0;
+
+    for (let k = 0; k < nC; k++) {
+      const c = problem.circuits[k];
+      const lLen = c.rc_ladder.length;
+      const state = stateBuf.subarray(0, lLen);
+      state.fill(tSurf[k][period - 1]);
+      const wp = wProf[k];
+      const tsk = tSurf[k];
+      const tnk = tNext[k];
+      const tck = tCond[k];
+      for (let cyc = 0; cyc < 6; cyc++) {
+        for (let t = 0; t < period; t++) {
+          const wKt = wp[t];
+          const ts = tsk[t];
+          for (let sub = 0; sub < subSteps; sub++) {
+            rcLadderBackwardEulerStep(c.rc_ladder, state, subDt, wKt, ts, triScratch);
+          }
+          if (cyc === 5) {
+            tnk[t] = state[0];
+            const d = Math.abs(tnk[t] - tck[t]);
+            if (d > maxDiff) maxDiff = d;
+          }
+        }
+      }
+    }
+    const tmp = tCond; tCond = tNext; tNext = tmp;
+    if (maxDiff < 1e-10) break;
+  }
+
+  let peakTemp = -Infinity;
+  for (let k = 0; k < nC; k++) {
+    for (let t = 0; t < period; t++) {
+      if (tCond[k][t] > peakTemp) peakTemp = tCond[k][t];
+    }
+  }
+
+  const nTerms = nC * totalSteps + 4;
+  const nu = nTerms * EPS_HALF;
+  const gammaN = nu / (1.0 - nu);
+  const highamBound = gammaN * maxAbsSum;
+
+  return {
+    peakTemp,
+    deltaRep: deltaHi,
+    perCircuitHourly: tCond,
+    perCircuitSoilPeak: soilPeak,
+    perCircuitTail: tailBound,
+    highamBound
+  };
+}
+
+function solveCyclicThermal(problem, opts = {}) {
+  const t0 = performance.now();
+  const period = problem.circuits[0].load_profile_a.length;
+  const geom = buildCyclicPairGeometry(problem);
+  const nC = problem.circuits.length;
+  const [rhoMin, rhoMax] = problem.rho_soil_range_km_per_w;
+  const [dMin, dMax] = problem.diffusivity_range_m2_per_s;
+  const nSub = Math.abs(dMax - dMin) < 1e-18 ? 1 : (problem.diffusivity_subintervals ?? 16);
+  const step = (dMax - dMin) / nSub;
+
+  const kernels = new Array(nSub);
+  for (let b = 0; b < nSub; b++) {
+    const dLo = dMin + b * step;
+    const dHi = b + 1 === nSub ? dMax : dMin + (b + 1) * step;
+    kernels[b] = precomputeSubintervalKernel(problem, geom, period, dLo, dHi, rhoMax);
+  }
+
+  function evalBoxAtScale(scale) {
+    let worst = null;
+    for (let b = 0; b < nSub; b++) {
+      const ev = evaluateWithKernel(problem, kernels[b], period, scale);
+      if (!worst || ev.peakTemp > worst.peakTemp) worst = ev;
+    }
+    return worst;
+  }
+
+  const boxEval = evalBoxAtScale(1.0);
+  const steadyTemps = steadyStateWorstTemps(problem, geom, 1.0, rhoMax);
+  let steadyWorst = -Infinity;
+  for (let k = 0; k < nC; k++) if (steadyTemps[k] > steadyWorst) steadyWorst = steadyTemps[k];
+
+  let overallCyclicFactor = 1.0;
+  if (!opts.skipBisection) {
+    const findMaxSafeScale = (isSafeFn) => {
+      let hasCurrent = false;
+      for (const c of problem.circuits) {
+        if (c.load_profile_a.some(v => v > 0.0)) { hasCurrent = true; break; }
+      }
+      if (!hasCurrent) return 1.0;
+      let lo = 0.0;
+      let hi = 1.0;
+      while (isSafeFn(hi) && hi < 16.0) { lo = hi; hi *= 2.0; }
+      for (let it = 0; it < 24; it++) {
+        const mid = 0.5 * (lo + hi);
+        if (isSafeFn(mid)) lo = mid; else hi = mid;
+      }
+      return lo;
+    };
+
+    let worstIdxHint = 0;
+    for (let b = 0; b < nSub; b++) {
+      if (kernels[b].deltaHi === boxEval.deltaRep) { worstIdxHint = b; break; }
+    }
+    const sSteady = findMaxSafeScale((sc) => {
+      const ts = steadyStateWorstTemps(problem, geom, sc, rhoMax);
+      for (let k = 0; k < nC; k++) if (ts[k] > problem.circuits[k].t_max_c) return false;
+      return true;
+    });
+    const sCyclic = findMaxSafeScale((sc) => {
+      // Test previously dominant sub-interval first for exact short-circuit rejection
+      const checkSub = (b) => {
+        const ev = evaluateWithKernel(problem, kernels[b], period, sc);
+        for (let k = 0; k < nC; k++) {
+          const tmax = problem.circuits[k].t_max_c;
+          const h = ev.perCircuitHourly[k];
+          for (let t = 0; t < period; t++) if (h[t] > tmax) { worstIdxHint = b; return false; }
+        }
+        return true;
+      };
+      if (!checkSub(worstIdxHint)) return false;
+      for (let b = 0; b < nSub; b++) {
+        if (b !== worstIdxHint && !checkSub(b)) return false;
+      }
+      return true;
+    });
+    overallCyclicFactor = sSteady > 0.0 ? sCyclic / sSteady : 1.0;
+  }
+
+  // Optional moist-soil lower corner (rho_min, delta_min) for visual uncertainty envelope
+  let moistHourly = null;
+  if (opts.includeMoistCorner) {
+    const moistKernel = precomputeSubintervalKernel(problem, geom, period, dMin, dMin, rhoMin);
+    moistHourly = evaluateWithKernel(problem, moistKernel, period, 1.0).perCircuitHourly;
+  }
+
+  const perCircuit = [];
+  let allSafe = true;
+  for (let k = 0; k < nC; k++) {
+    const c = problem.circuits[k];
+    const hourly = Array.from(boxEval.perCircuitHourly[k]);
+    let peakIdx = 0;
+    let peakT = problem.ambient_temp_c;
+    if (hourly.length > 0) {
+      peakT = hourly[0];
+      for (let t = 1; t < hourly.length; t++) {
+        if (hourly[t] > peakT) { peakT = hourly[t]; peakIdx = t; }
+      }
+    }
+    if (peakT > c.t_max_c) allSafe = false;
+    const steadyT = steadyTemps[k];
+    const credit = Math.max(0.0, steadyT - peakT);
+    const riseSteady = Math.max(1e-9, steadyT - problem.ambient_temp_c);
+    const riseCyclic = Math.max(1e-9, peakT - problem.ambient_temp_c);
+    const cFactor = Math.max(1.0, Math.sqrt(riseSteady / riseCyclic));
+
+    perCircuit.push({
+      circuit_id: c.id,
+      slot_id: c.slot_id,
+      peak_temp_upper_bound_c: peakT,
+      peak_step_index: peakIdx,
+      steady_state_worst_temp_c: steadyT,
+      t_max_c: c.t_max_c,
+      headroom_c: c.t_max_c - peakT,
+      cyclic_temp_credit_c: credit,
+      certified_cyclic_rating_factor: cFactor,
+      peak_soil_temp_rise_c: boxEval.perCircuitSoilPeak[k],
+      steady_tail_bound_c: boxEval.perCircuitTail[k],
+      hourly_temp_upper_bound_c: hourly,
+      hourly_moist_corner_c: moistHourly ? Array.from(moistHourly[k]) : null
+    });
+  }
+
+  return {
+    certified_safe: allSafe,
+    worst_case_corner: {
+      rho_soil_km_per_w: rhoMax,
+      diffusivity_m2_per_s: boxEval.deltaRep
+    },
+    peak_temp_upper_bound_c: boxEval.peakTemp,
+    steady_state_worst_temp_c: steadyWorst,
+    cyclic_temp_credit_c: Math.max(0.0, steadyWorst - boxEval.peakTemp),
+    certified_cyclic_rating_factor: overallCyclicFactor,
+    higham_f64_error_bound_c: boxEval.highamBound,
+    per_circuit: perCircuit,
+    elapsed_ms: performance.now() - t0
+  };
+}
+
+// ============================================================================
+// UI STATE & INTERACTION CONTROLLER
+// ============================================================================
+
+// --- Accessible Tab Switcher (instant cached switching + roving tabindex) ---
+const tabs = Array.from(document.querySelectorAll('[role="tab"]'));
+const panels = [document.getElementById("panel-duct"), document.getElementById("panel-cyclic")];
+let activeTabIdx = 0;
+let dbDirty = true;
+let cyDirty = true;
+
+function syncTelemetryBadge() {
+  if (activeTabIdx === 0 && dbState.lastSolution && dbState.lastSolution.status !== "INFEASIBLE") {
+    const sol = dbState.lastSolution;
+    const pass = sol.peak_temp_c <= dbState.tmax + 1e-6;
+    document.getElementById("tel-dot").className = `dot ${pass ? "" : "bad"}`;
+    document.getElementById("tel-text").textContent =
+      `IEC 60287 \u00B7 ${formatStatusLabel(sol.status)} \u00B7 ${sol.elapsed_ms.toFixed(1)} ms`;
+  } else if (activeTabIdx === 1 && cyState.lastRep) {
+    const rep = cyState.lastRep;
+    document.getElementById("tel-dot").className = `dot ${rep.certified_safe ? "" : "bad"}`;
+    document.getElementById("tel-text").textContent =
+      `IEC 60853-2 \u00B7 ${rep.certified_safe ? "Certified Safe" : "Over Limit"} \u00B7 ${rep.elapsed_ms.toFixed(0)} ms`;
+  }
+}
+
+function selectTab(idx, focusTab = false) {
+  activeTabIdx = idx;
+  tabs.forEach((tab, i) => {
+    const sel = i === idx;
+    tab.setAttribute("aria-selected", String(sel));
+    tab.tabIndex = sel ? 0 : -1;
+    panels[i].hidden = !sel;
+  });
+  if (focusTab) tabs[idx].focus();
+  if (idx === 0) {
+    if (dbDirty) renderDuctBank(); else syncTelemetryBadge();
+  } else {
+    if (cyDirty) renderCyclic(false); else syncTelemetryBadge();
+  }
+}
+
+tabs.forEach((tab, idx) => {
+  tab.addEventListener("click", () => selectTab(idx, false));
+  tab.addEventListener("keydown", (e) => {
+    let next = null;
+    if (e.key === "ArrowRight") next = (idx + 1) % tabs.length;
+    else if (e.key === "ArrowLeft") next = (idx + tabs.length - 1) % tabs.length;
+    else if (e.key === "Home") next = 0;
+    else if (e.key === "End") next = tabs.length - 1;
+    if (next !== null) {
+      e.preventDefault();
+      selectTab(next, true);
+    }
+  });
+});
+
+// ============================================================================
+// TOOL 01: DUCT-BANK OPTIMIZER
+// ============================================================================
+
+const DB_PRESETS = {
+  rescue_90c: {
+    rows: 3, cols: 4, spacing: 0.20, depth: 0.90,
+    amb: 25, rhoSoil: 0.90, rhoConc: 0.65, lf: 1.00, tmax: 90,
+    objective: "min_peak_temp",
+    feeders: [
+      { id: "F1", amps: 355 }, { id: "F2", amps: 355 },
+      { id: "F3", amps: 355 }, { id: "F4", amps: 355 },
+      { id: "F5", amps: 240 }, { id: "F6", amps: 240 }
+    ],
+    forbidden: []
+  },
+  hetero_2x3: {
+    rows: 2, cols: 3, spacing: 0.20, depth: 0.90,
+    amb: 25, rhoSoil: 0.90, rhoConc: 0.85, lf: 1.00, tmax: 90,
+    objective: "min_peak_temp",
+    feeders: [
+      { id: "F1", amps: 450 }, { id: "F2", amps: 400 },
+      { id: "F3", amps: 320 }, { id: "F4", amps: 250 }
+    ],
+    forbidden: []
+  },
+  sym_3x4: {
+    rows: 3, cols: 4, spacing: 0.20, depth: 0.90,
+    amb: 25, rhoSoil: 0.90, rhoConc: 0.85, lf: 1.00, tmax: 90,
+    objective: "min_peak_temp",
+    feeders: [
+      { id: "F1", amps: 300 }, { id: "F2", amps: 300 }, { id: "F3", amps: 300 },
+      { id: "F4", amps: 300 }, { id: "F5", amps: 300 }, { id: "F6", amps: 300 }
+    ],
+    forbidden: []
+  },
+  hv_mv_3x4: {
+    rows: 3, cols: 4, spacing: 0.20, depth: 0.90,
+    amb: 25, rhoSoil: 0.90, rhoConc: 0.85, lf: 1.00, tmax: 90,
+    objective: "min_peak_temp",
+    feeders: [
+      { id: "HV1", amps: 420 }, { id: "HV2", amps: 420 },
+      { id: "HV3", amps: 420 }, { id: "HV4", amps: 420 },
+      { id: "MV1", amps: 260 }, { id: "MV2", amps: 260 }
+    ],
+    forbidden: []
+  }
+};
+
+const dbState = {
+  rows: 3,
+  cols: 4,
+  spacing: 0.20,
+  depth: 0.90,
+  amb: 25,
+  rhoSoil: 0.90,
+  rhoConc: 0.65,
+  lf: 1.00,
+  tmax: 90,
+  objective: "min_peak_temp",
+  feeders: [],
+  forbiddenSlots: new Set(),
+  activePreset: "rescue_90c",
+  hoveredCid: null,
+  lastSolution: null,
+  lastProblem: null,
+  solveSeq: 0
+};
+
+// Preemptible background Web Worker for >85ms large-grid (4x5) Branch-and-Bound refinement
+let dbWorkerUrl = null;
+let dbWorker = null;
+let dbWorkerSupported = false;
+let dbWorkerBusy = false;
+let dbRefineTimer = null;
+
+function spawnDbWorker() {
+  if (!dbWorkerUrl) return null;
+  try {
+    const w = new Worker(dbWorkerUrl);
+    w.onmessage = (e) => {
+      if (e.data && e.data.pong) {
+        dbWorkerSupported = true;
+        return;
+      }
+      dbWorkerBusy = false;
+      const { seq, sol } = e.data;
+      if (seq === dbState.solveSeq && dbState.lastProblem) {
+        dbState.lastSolution = sol;
+        applyDuctBankSolution(dbState.lastProblem, sol, evaluateSequentialBaseline(dbState.lastProblem));
+      }
+    };
+    w.onerror = () => {
+      dbWorkerBusy = false;
+      dbWorkerSupported = false;
+    };
+    return w;
+  } catch (_) {
+    dbWorkerSupported = false;
+    return null;
+  }
+}
+
+try {
+  const workerSrc = `${concreteEquivalentRadius.toString()}\n${earthGeometricFactor.toString()}\n${neherMcGrathLossFactor.toString()}\n${solveLinearSystem.toString()}\n${buildThermalModel.toString()}\n${circuitSigKey.toString()}\n${infeasibleDuctBank.toString()}\n${solveDuctBank.toString()}\nconst PI = Math.PI;\nconst EPS_HALF = Number.EPSILON * 0.5;\nself.onmessage = (e) => { if (e.data && e.data.ping) { self.postMessage({ pong: true }); return; } const { seq, prob } = e.data; const sol = solveDuctBank(prob); self.postMessage({ seq, sol }); };`;
+  dbWorkerUrl = URL.createObjectURL(new Blob([workerSrc], { type: "text/javascript" }));
+  dbWorker = spawnDbWorker();
+  if (dbWorker) dbWorker.postMessage({ ping: true });
+} catch (_) {
+  dbWorkerUrl = null;
+}
+
+function clearDbPresetActive() {
+  dbState.activePreset = null;
+  document.querySelectorAll("[data-db-preset]").forEach(b => b.classList.remove("is-active"));
+}
+
+function syncDbActionButtons() {
+  const freeSlots = dbState.rows * dbState.cols - dbState.forbiddenSlots.size;
+  const addBtn = document.getElementById("db-add-feeder");
+  const unbBtn = document.getElementById("db-clear-blocks");
+  addBtn.disabled = dbState.feeders.length >= freeSlots;
+  const nBlk = dbState.forbiddenSlots.size;
+  unbBtn.disabled = nBlk === 0;
+  unbBtn.textContent = nBlk > 0 ? `Unblock (${nBlk})` : "Unblock";
+  document.querySelectorAll("#db-feeder-list button[data-f-del]").forEach(btn => {
+    btn.disabled = dbState.feeders.length <= 1;
+  });
+}
+
+let flashTimer = null;
+function flashDuctHint(msg) {
+  const el = document.getElementById("db-opt-hint");
+  el.textContent = msg;
+  el.classList.add("is-flash");
+  if (flashTimer) clearTimeout(flashTimer);
+  flashTimer = setTimeout(() => {
+    el.textContent = "Click any duct to block or unblock";
+    el.classList.remove("is-flash");
+  }, 2200);
+}
+
+function setHoveredCircuit(cid) {
+  dbState.hoveredCid = cid;
+  document.querySelectorAll("[data-cid]").forEach(el => {
+    el.classList.toggle("is-hi", cid !== null && el.dataset.cid === cid);
+  });
+}
+
+function loadDbPreset(key) {
+  const p = DB_PRESETS[key];
+  dbState.activePreset = key;
+  dbState.rows = p.rows;
+  dbState.cols = p.cols;
+  dbState.spacing = p.spacing;
+  dbState.depth = p.depth;
+  dbState.amb = p.amb;
+  dbState.rhoSoil = p.rhoSoil;
+  dbState.rhoConc = p.rhoConc;
+  dbState.lf = p.lf;
+  dbState.tmax = p.tmax;
+  dbState.objective = p.objective;
+  dbState.feeders = p.feeders.map(f => ({ ...f }));
+  dbState.forbiddenSlots = new Set(p.forbidden);
+
+  document.getElementById("db-rows").value = String(p.rows);
+  document.getElementById("db-cols").value = String(p.cols);
+  document.getElementById("db-spacing").value = p.spacing.toFixed(2);
+  document.getElementById("db-depth").value = p.depth.toFixed(2);
+  document.getElementById("db-amb").value = String(p.amb);
+  document.getElementById("db-rho-soil").value = p.rhoSoil.toFixed(2);
+  document.getElementById("db-rho-conc").value = p.rhoConc.toFixed(2);
+  document.getElementById("db-lf").value = p.lf.toFixed(2);
+  document.getElementById("db-tmax").value = String(p.tmax);
+
+  document.querySelectorAll("#db-obj-seg button").forEach(b => {
+    b.classList.toggle("is-active", b.dataset.obj === p.objective);
+  });
+  document.querySelectorAll("[data-db-preset]").forEach(b => {
+    b.classList.toggle("is-active", b.dataset.dbPreset === key);
+  });
+
+  renderFeederList();
+  renderDuctBank();
+}
+
+let dbInputTimer = null;
+function scheduleDbSolve() {
+  if (dbInputTimer) clearTimeout(dbInputTimer);
+  dbInputTimer = setTimeout(() => renderDuctBank(), 35);
+}
+
+function renderFeederList() {
+  const wrap = document.getElementById("db-feeder-list");
+  document.getElementById("db-feeder-count").textContent = `Feeders (${dbState.feeders.length})`;
+  wrap.innerHTML = dbState.feeders.map((f, idx) => `
+    <div class="feeder-row" data-cid="${f.id}">
+      <span class="feeder-id">${f.id}</span>
+      <input type="number" min="10" max="1200" step="5" value="${f.amps}" data-f-idx="${idx}" aria-label="${f.id} load current in Amps" />
+      <span class="feeder-unit">A</span>
+      <button type="button" class="icon-btn" data-f-del="${idx}" aria-label="Remove ${f.id}">&times;</button>
+    </div>
+  `).join("");
+
+  wrap.querySelectorAll(".feeder-row").forEach(row => {
+    row.addEventListener("pointerenter", () => setHoveredCircuit(row.dataset.cid));
+    row.addEventListener("pointerleave", () => setHoveredCircuit(null));
+  });
+
+  wrap.querySelectorAll("input[data-f-idx]").forEach(inp => {
+    inp.addEventListener("input", () => {
+      const i = Number(inp.dataset.fIdx);
+      const parsed = Number(inp.value);
+      if (Number.isFinite(parsed) && parsed >= 0) {
+        dbState.feeders[i].amps = Math.min(2000, parsed);
+        clearDbPresetActive();
+        scheduleDbSolve();
+      }
+    });
+    inp.addEventListener("change", () => {
+      const i = Number(inp.dataset.fIdx);
+      const clamped = Math.max(10, Math.min(1200, Math.round(Number(inp.value) || 300)));
+      dbState.feeders[i].amps = clamped;
+      inp.value = String(clamped);
+      clearDbPresetActive();
+      renderDuctBank();
+    });
+  });
+
+  wrap.querySelectorAll("button[data-f-del]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      if (dbState.feeders.length <= 1) return;
+      dbState.feeders.splice(Number(btn.dataset.fDel), 1);
+      clearDbPresetActive();
+      renderFeederList();
+      renderDuctBank();
+    });
+  });
+  syncDbActionButtons();
+}
+
+document.getElementById("db-add-feeder").addEventListener("click", () => {
+  const maxSlots = dbState.rows * dbState.cols - dbState.forbiddenSlots.size;
+  if (dbState.feeders.length >= maxSlots) return;
+  let n = dbState.feeders.length + 1;
+  while (dbState.feeders.some(f => f.id === `F${n}`)) n++;
+  dbState.feeders.push({ id: `F${n}`, amps: 300 });
+  clearDbPresetActive();
+  renderFeederList();
+  renderDuctBank();
+});
+
+document.getElementById("db-clear-blocks").addEventListener("click", () => {
+  if (dbState.forbiddenSlots.size === 0) return;
+  dbState.forbiddenSlots.clear();
+  clearDbPresetActive();
+  renderDuctBank();
+});
+
+document.querySelectorAll("[data-db-preset]").forEach(btn => {
+  btn.addEventListener("click", () => loadDbPreset(btn.dataset.dbPreset));
+});
+
+document.querySelectorAll("#db-obj-seg button").forEach(btn => {
+  btn.addEventListener("click", () => {
+    dbState.objective = btn.dataset.obj;
+    document.querySelectorAll("#db-obj-seg button").forEach(b => b.classList.toggle("is-active", b === btn));
+    clearDbPresetActive();
+    renderDuctBank();
+  });
+});
+
+function readDbControls(clampDom) {
+  dbState.rows = Number(document.getElementById("db-rows").value);
+  dbState.cols = Number(document.getElementById("db-cols").value);
+  const clampField = (id, min, max, fallback, digits) => {
+    const el = document.getElementById(id);
+    const raw = Number(el.value);
+    const v = Number.isFinite(raw) && el.value !== "" ? Math.min(max, Math.max(min, raw)) : fallback;
+    if (clampDom) el.value = digits > 0 ? v.toFixed(digits) : String(Math.round(v));
+    return v;
+  };
+  dbState.spacing = clampField("db-spacing", 0.14, 0.45, dbState.spacing, 2);
+  dbState.depth = clampField("db-depth", 0.40, 2.50, dbState.depth, 2);
+  dbState.amb = clampField("db-amb", 5, 45, dbState.amb, 0);
+  dbState.rhoSoil = clampField("db-rho-soil", 0.40, 2.00, dbState.rhoSoil, 2);
+  dbState.rhoConc = clampField("db-rho-conc", 0.45, 1.40, dbState.rhoConc, 2);
+  dbState.lf = clampField("db-lf", 0.25, 1.00, dbState.lf, 2);
+  dbState.tmax = Number(document.getElementById("db-tmax").value) || 90;
+
+  // Prune any blocked slot IDs outside new grid dimensions
+  for (const sid of Array.from(dbState.forbiddenSlots)) {
+    const m = /^R(\d+)C(\d+)$/.exec(sid);
+    if (!m || Number(m[1]) > dbState.rows || Number(m[2]) > dbState.cols) {
+      dbState.forbiddenSlots.delete(sid);
+    }
+  }
+  const freeTotal = dbState.rows * dbState.cols - dbState.forbiddenSlots.size;
+  if (dbState.feeders.length > freeTotal) {
+    dbState.feeders = dbState.feeders.slice(0, Math.max(1, freeTotal));
+    renderFeederList();
+  }
+}
+
+["db-rows", "db-cols", "db-spacing", "db-depth", "db-amb", "db-rho-soil", "db-rho-conc", "db-lf", "db-tmax"].forEach(id => {
+  const el = document.getElementById(id);
+  const isSelect = el.tagName === "SELECT";
+  el.addEventListener("input", () => {
+    clearDbPresetActive();
+    readDbControls(false);
+    if (isSelect) renderDuctBank(); else scheduleDbSolve();
+  });
+  if (!isSelect) {
+    el.addEventListener("change", () => {
+      clearDbPresetActive();
+      readDbControls(true);
+      renderDuctBank();
+    });
+  }
+});
+
+function buildDbProblem(timeLimitMs = 85) {
+  const { rows, cols, spacing, depth, amb, rhoSoil, rhoConc, lf, tmax } = dbState;
+  const slots = [];
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      const id = `R${r + 1}C${c + 1}`;
+      slots.push({
+        id,
+        x_m: c * spacing,
+        y_depth_m: depth + r * spacing,
+        outer_radius_m: 0.057,
+        pinned_circuit: null,
+        forbidden: dbState.forbiddenSlots.has(id)
+      });
+    }
+  }
+  const pad = 0.25;
+  const widthM = (cols - 1) * spacing + pad;
+  const heightM = (rows - 1) * spacing + pad;
+  const rb = concreteEquivalentRadius(widthM, heightM);
+  const centerDepth = Math.max(rb + 0.05, depth + 0.5 * (rows - 1) * spacing);
+
+  const circuits = dbState.feeders.map(f => ({
+    id: f.id,
+    conductors_per_duct: 3,
+    load_current_a: f.amps,
+    r_dc20_ohm_per_m: 6.41e-5,
+    temp_coeff_alpha20: 0.00393,
+    skin_proximity_yc: 0.02,
+    dielectric_loss_w_per_m: 0.0,
+    shield_conduit_loss_mult: 1.0,
+    r_internal_km_per_w: 0.65,
+    t_max_c: tmax,
+    load_factor: lf,
+    fixed_heat_w_per_m: null
+  }));
+
+  return {
+    ambient_temp_c: amb,
+    rho_soil_km_per_w: rhoSoil,
+    concrete_envelope: {
+      rho_concrete_km_per_w: rhoConc,
+      width_m: widthM,
+      height_m: heightM,
+      center_depth_m: centerDepth
+    },
+    slots,
+    circuits,
+    objective: dbState.objective,
+    time_limit_ms: timeLimitMs,
+    gap_tol_c: 1e-4
+  };
+}
+
+function tempStrokeColor(tempC, tmax) {
+  if (tempC > tmax + 1e-6) return "#d70015";
+  const ratio = (tempC - (tmax - 25)) / 25;
+  if (ratio > 0.80) return "#d97706";
+  return "#0071e3";
+}
+
+function tempTextColor(tempC, tmax) {
+  if (tempC > tmax + 1e-6) return "#d70015";
+  const ratio = (tempC - (tmax - 25)) / 25;
+  if (ratio > 0.80) return "#b45309";
+  return "#1a7f37";
+}
+
+function tempFillColor(tempC, tmax) {
+  if (tempC > tmax + 1e-6) return "#fff1f2";
+  const ratio = (tempC - (tmax - 25)) / 25;
+  if (ratio > 0.80) return "#fffbeb";
+  return "#ffffff";
+}
+
+function formatStatusLabel(st) {
+  if (st === "PROVEN_OPTIMAL") return "Proven Optimal";
+  if (st === "CERTIFIED_GAP") return "Certified Gap";
+  if (st === "INFEASIBLE") return "Infeasible";
+  return st;
+}
+
+function drawCrossSectionSvg(problem, reportList) {
+  const W = 520;
+  const H = 304;
+  const env = problem.concrete_envelope;
+  const slots = problem.slots;
+
+  const plotL = 78;
+  const plotR = W - 20;
+  const gradeY = 22;
+  const bankTopPx = 56;
+  const bankBotPx = H - 26;
+
+  const availW = plotR - plotL - 28;
+  const availH = bankBotPx - bankTopPx;
+  const scale = Math.min(availW / env.width_m, availH / env.height_m);
+
+  const bankCenterX = 0.5 * (dbState.cols - 1) * dbState.spacing;
+  const xMidPx = 0.5 * (plotL + plotR);
+  const yMidPx = 0.5 * (bankTopPx + bankBotPx);
+
+  const sx = (xm) => xMidPx + (xm - bankCenterX) * scale;
+  const sy = (ym) => yMidPx + (ym - env.center_depth_m) * scale;
+
+  const bySlot = new Map();
+  if (reportList) {
+    for (const r of reportList) bySlot.set(r.slot_id, r);
+  }
+  const ampMap = new Map(problem.circuits.map(c => [c.id, c.load_current_a]));
+
+  const bx1 = sx(bankCenterX - 0.5 * env.width_m);
+  const bx2 = sx(bankCenterX + 0.5 * env.width_m);
+  const by1 = sy(env.center_depth_m - 0.5 * env.height_m);
+  const by2 = sy(env.center_depth_m + 0.5 * env.height_m);
+
+  let hatches = "";
+  for (let hx = plotL - 8; hx <= plotR; hx += 14) {
+    hatches += `<line x1="${hx}" y1="${gradeY}" x2="${hx - 6}" y2="${gradeY + 7}" stroke="#d2d2d7" stroke-width="1" />`;
+  }
+
+  // Row (R1..Rn) and Column (C1..Cm) coordinate markers outside the concrete envelope
+  let axisLabels = "";
+  for (let c = 0; c < dbState.cols; c++) {
+    const cx = sx(c * dbState.spacing);
+    axisLabels += `<text x="${cx.toFixed(1)}" y="${(by1 - 6).toFixed(1)}" text-anchor="middle" fill="#86868b" font-family="var(--font-mono)" font-size="8.5">C${c + 1}</text>`;
+  }
+  for (let r = 0; r < dbState.rows; r++) {
+    const cy = sy(dbState.depth + r * dbState.spacing);
+    axisLabels += `<text x="${(bx1 - 7).toFixed(1)}" y="${(cy + 3).toFixed(1)}" text-anchor="end" fill="#86868b" font-family="var(--font-mono)" font-size="8.5">R${r + 1}</text>`;
+  }
+
+  const spacingPx = dbState.spacing * scale;
+  const rPx = Math.max(16.5, Math.min(32, spacingPx * 0.41));
+  const compact = rPx < 23.0;
+
+  let circles = "";
+  for (const s of slots) {
+    const cx = sx(s.x_m);
+    const cy = sy(s.y_depth_m);
+    const rec = bySlot.get(s.id);
+    const cidAttr = rec ? ` data-cid="${rec.circuit_id}"` : "";
+    const cls = `class="duct-node" data-slot-id="${s.id}"${cidAttr}`;
+
+    if (s.forbidden) {
+      circles += `
+        <g ${cls}>
+          <title>${s.id}: Blocked (click to unblock)</title>
+          <circle class="duct-ring" cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${rPx.toFixed(1)}" fill="#e5e5ea" stroke="#8e8e93" stroke-width="1.3" stroke-dasharray="3 3" />
+          <line x1="${(cx - rPx * 0.52).toFixed(1)}" y1="${(cy - rPx * 0.52).toFixed(1)}" x2="${(cx + rPx * 0.52).toFixed(1)}" y2="${(cy + rPx * 0.52).toFixed(1)}" stroke="#8e8e93" stroke-width="1.2" />
+          <text x="${cx.toFixed(1)}" y="${(cy + 3).toFixed(1)}" text-anchor="middle" fill="#6e6e73" font-family="var(--font-sans)" font-weight="500" font-size="${compact ? 7.0 : 8.4}">Blocked</text>
+        </g>`;
+    } else if (rec) {
+      const stroke = tempStrokeColor(rec.conductor_temp_c, dbState.tmax);
+      const tColor = tempTextColor(rec.conductor_temp_c, dbState.tmax);
+      const fill = tempFillColor(rec.conductor_temp_c, dbState.tmax);
+      const amps = ampMap.get(rec.circuit_id) ?? 0;
+      circles += `
+        <g ${cls}>
+          <title>${rec.circuit_id} @ ${s.id}: ${rec.conductor_temp_c.toFixed(2)}\u00B0C (${amps} A) \u00B7 Click to block ${s.id}</title>
+          <circle class="duct-ring" cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${rPx.toFixed(1)}" fill="${fill}" stroke="${stroke}" stroke-width="1.8" />
+          <text x="${cx.toFixed(1)}" y="${(cy - (compact ? 8.6 : 10.4)).toFixed(1)}" text-anchor="middle" fill="#6e6e73" font-family="var(--font-sans)" font-weight="500" font-size="${compact ? 6.5 : 7.8}">${amps}A</text>
+          <text x="${cx.toFixed(1)}" y="${(cy + (compact ? 1.6 : 2.2)).toFixed(1)}" text-anchor="middle" fill="#1d1d1f" font-family="var(--font-sans)" font-weight="700" font-size="${compact ? 8.2 : 10.4}">${rec.circuit_id}</text>
+          <text x="${cx.toFixed(1)}" y="${(cy + (compact ? 11.8 : 13.8)).toFixed(1)}" text-anchor="middle" fill="${tColor}" font-family="var(--font-sans)" font-weight="600" font-size="${compact ? 7.0 : 8.6}">${rec.conductor_temp_c.toFixed(1)}&deg;</text>
+        </g>`;
+    } else {
+      circles += `
+        <g ${cls}>
+          <title>${s.id}: Spare (click to block)</title>
+          <circle class="duct-ring" cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${rPx.toFixed(1)}" fill="#ffffff" stroke="#d2d2d7" stroke-width="1.2" />
+          <text x="${cx.toFixed(1)}" y="${(cy - 3.0).toFixed(1)}" text-anchor="middle" fill="#86868b" font-family="var(--font-sans)" font-weight="500" font-size="${compact ? 7.0 : 8.2}">${s.id}</text>
+          <text x="${cx.toFixed(1)}" y="${(cy + 8.0).toFixed(1)}" text-anchor="middle" fill="#aeaeb2" font-family="var(--font-sans)" font-size="${compact ? 6.6 : 7.6}">Spare</text>
+        </g>`;
+    }
+  }
+
+  const topSlotY = sy(dbState.depth);
+  const brkY = 0.5 * (gradeY + by1);
+
+  return `
+    <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Underground duct bank cross-section">
+      <!-- Ground Grade y = 0 -->
+      <line x1="${plotL - 12}" y1="${gradeY}" x2="${plotR}" y2="${gradeY}" stroke="#86868b" stroke-width="1.2" />
+      ${hatches}
+      <text x="${plotR}" y="${gradeY - 7}" text-anchor="end" fill="#6e6e73" font-family="var(--font-sans)" font-size="9.5">Grade y = 0.00 m (Ambient ${problem.ambient_temp_c}&deg;C)</text>
+
+      <!-- Depth Callout with Overburden Break Mark -->
+      <line x1="52" y1="${gradeY}" x2="52" y2="${(brkY - 4).toFixed(1)}" stroke="#aeaeb2" stroke-width="1" />
+      <path d="M 47 ${(brkY - 2).toFixed(1)} L 57 ${(brkY - 6).toFixed(1)} M 47 ${(brkY + 3).toFixed(1)} L 57 ${(brkY - 1).toFixed(1)}" stroke="#86868b" stroke-width="1" fill="none" />
+      <line x1="52" y1="${(brkY + 3).toFixed(1)}" x2="52" y2="${topSlotY.toFixed(1)}" stroke="#aeaeb2" stroke-width="1" />
+      <line x1="46" y1="${gradeY}" x2="58" y2="${gradeY}" stroke="#86868b" stroke-width="1" />
+      <line x1="46" y1="${topSlotY.toFixed(1)}" x2="62" y2="${topSlotY.toFixed(1)}" stroke="#86868b" stroke-width="1" stroke-dasharray="2 2" />
+      <text x="43" y="${(topSlotY + 3).toFixed(1)}" text-anchor="end" fill="#515154" font-family="var(--font-sans)" font-weight="500" font-size="9.2">y=${dbState.depth.toFixed(2)}m</text>
+
+      <!-- Sharp Concrete Envelope with Precision CAD Corner Ticks -->
+      <rect x="${bx1.toFixed(1)}" y="${by1.toFixed(1)}" width="${(bx2 - bx1).toFixed(1)}" height="${(by2 - by1).toFixed(1)}"
+            fill="#f5f5f7" stroke="#c7c7cf" stroke-width="1.3" />
+      <path d="M ${(bx1 - 4).toFixed(1)} ${by1.toFixed(1)} H ${(bx1 + 5).toFixed(1)} M ${bx1.toFixed(1)} ${(by1 - 4).toFixed(1)} V ${(by1 + 5).toFixed(1)}
+               M ${(bx2 - 5).toFixed(1)} ${by1.toFixed(1)} H ${(bx2 + 4).toFixed(1)} M ${bx2.toFixed(1)} ${(by1 - 4).toFixed(1)} V ${(by1 + 5).toFixed(1)}
+               M ${(bx1 - 4).toFixed(1)} ${by2.toFixed(1)} H ${(bx1 + 5).toFixed(1)} M ${bx1.toFixed(1)} ${(by2 - 5).toFixed(1)} V ${(by2 + 4).toFixed(1)}
+               M ${(bx2 - 5).toFixed(1)} ${by2.toFixed(1)} H ${(bx2 + 4).toFixed(1)} M ${bx2.toFixed(1)} ${(by2 - 5).toFixed(1)} V ${(by2 + 4).toFixed(1)}"
+            stroke="#86868b" stroke-width="1" fill="none" />
+      ${axisLabels}
+      <text x="${xMidPx.toFixed(1)}" y="${(by2 + 15).toFixed(1)}" text-anchor="middle" fill="#6e6e73" font-family="var(--font-mono)" font-size="8.8">Concrete ${env.width_m.toFixed(2)} &times; ${env.height_m.toFixed(2)} m (&rho;_c = ${env.rho_concrete_km_per_w.toFixed(2)}, &rho;_soil = ${problem.rho_soil_km_per_w.toFixed(2)} K&middot;m/W)</text>
+
+      ${circles}
+    </svg>`;
+}
+
+function applyDuctBankSolution(prob, sol, seq) {
+  const optEl = document.getElementById("db-kpi-opt");
+  const optSub = document.getElementById("db-kpi-opt-sub");
+  const seqEl = document.getElementById("db-kpi-seq");
+  const deltaEl = document.getElementById("db-kpi-delta");
+  const ampEl = document.getElementById("db-kpi-amp");
+  const marginEl = document.getElementById("db-kpi-margin");
+  const stEl = document.getElementById("db-kpi-status");
+  const perfEl = document.getElementById("db-kpi-perf");
+
+  if (seq && seq.per_circuit.length > 0) {
+    const firstS = seq.per_circuit[0].slot_id;
+    const lastS = seq.per_circuit[seq.per_circuit.length - 1].slot_id;
+    document.getElementById("db-seq-title").innerHTML =
+      seq.per_circuit.length === 1
+        ? `Row-Order Placement (${firstS})`
+        : `Row-Order Placement (${firstS} &rarr; ${lastS})`;
+  }
+
+  if (sol.status === "INFEASIBLE") {
+    optEl.textContent = "Infeasible";
+    optEl.className = "kpi-val txt-bad";
+    optSub.textContent = dbState.objective === "max_ampacity_margin"
+      ? `No layout <= ${dbState.tmax}\u00B0C limit`
+      : "Insufficient unblocked slots";
+    seqEl.textContent = seq ? `${seq.peak_temp_c.toFixed(2)} \u00B0C` : "--";
+    deltaEl.textContent = "--";
+    ampEl.textContent = "--";
+    marginEl.textContent = "--";
+    stEl.textContent = "Infeasible";
+    perfEl.textContent = `${sol.nodes_explored} nodes \u00B7 ${sol.elapsed_ms.toFixed(1)} ms`;
+  } else {
+    const pass = sol.peak_temp_c <= dbState.tmax + 1e-6;
+    const stLabel = formatStatusLabel(sol.status);
+    optEl.textContent = `${sol.peak_temp_c.toFixed(2)} \u00B0C`;
+    optEl.className = `kpi-val ${pass ? "txt-ok" : "txt-bad"}`;
+    optSub.textContent = pass
+      ? `Pass \u00B7 +${(dbState.tmax - sol.peak_temp_c).toFixed(2)} \u00B0C headroom (< ${dbState.tmax.toFixed(0)}\u00B0C)`
+      : `Over ${dbState.tmax.toFixed(0)}\u00B0C limit by +${(sol.peak_temp_c - dbState.tmax).toFixed(2)} \u00B0C`;
+
+    if (seq) {
+      const seqPass = seq.peak_temp_c <= dbState.tmax + 1e-6;
+      seqEl.textContent = `${seq.peak_temp_c.toFixed(2)} \u00B0C`;
+      seqEl.className = `kpi-val ${seqPass ? "" : "txt-bad"}`;
+      const diff = sol.peak_temp_c - seq.peak_temp_c;
+      deltaEl.textContent = `${diff <= 0 ? "" : "+"}${diff.toFixed(2)} \u00B0C from slot permutation`;
+      document.getElementById("db-seq-tag").textContent =
+        `Peak ${seq.peak_temp_c.toFixed(2)} \u00B0C (${seqPass ? "Pass" : "Over " + dbState.tmax + "\u00B0C"})`;
+    } else {
+      seqEl.textContent = "--";
+      deltaEl.textContent = "--";
+      document.getElementById("db-seq-tag").textContent = "--";
+    }
+
+    const ampByCid = new Map(prob.circuits.map(c => [c.id, c.load_current_a]));
+    let minMarginVal = Infinity;
+    let limRated = 0;
+    let limId = "";
+    for (const r of sol.per_circuit) {
+      const ld = ampByCid.get(r.circuit_id) || 1;
+      const mg = r.rated_ampacity_a / ld;
+      if (mg < minMarginVal) {
+        minMarginVal = mg;
+        limRated = r.rated_ampacity_a;
+        limId = `${r.circuit_id} @ ${r.slot_id}`;
+      }
+    }
+    ampEl.textContent = Number.isFinite(limRated) ? `${limRated.toFixed(0)} A` : "--";
+    marginEl.textContent = `${sol.min_ampacity_margin.toFixed(3)}x min margin (${limId})`;
+    stEl.textContent = stLabel;
+    const gapNote = (sol.status === "CERTIFIED_GAP" && Number.isFinite(sol.optimality_gap_c))
+      ? ` \u00B7 gap\u2264${sol.optimality_gap_c.toFixed(2)}\u00B0C`
+      : ` \u00B7 \u03B5=${sol.higham_f64_error_bound_c.toExponential(1)}\u00B0C`;
+    perfEl.textContent = `${sol.nodes_explored.toLocaleString()} nodes \u00B7 ${sol.elapsed_ms.toFixed(1)} ms${gapNote}`;
+
+    if (activeTabIdx === 0) {
+      document.getElementById("tel-dot").className = `dot ${pass ? "" : "bad"}`;
+      document.getElementById("tel-text").textContent =
+        `IEC 60287 \u00B7 ${stLabel} \u00B7 ${sol.elapsed_ms.toFixed(1)} ms`;
+    }
+  }
+
+  document.getElementById("db-svg-seq").innerHTML = drawCrossSectionSvg(prob, seq ? seq.per_circuit : null);
+  document.getElementById("db-svg-opt").innerHTML = drawCrossSectionSvg(prob, sol.per_circuit);
+
+  // Allow blocking/unblocking + linked circuit highlighting on BOTH diagrams
+  document.querySelectorAll("#db-svg-seq .duct-node, #db-svg-opt .duct-node").forEach(g => {
+    g.addEventListener("pointerenter", () => {
+      if (g.dataset.cid) setHoveredCircuit(g.dataset.cid);
+    });
+    g.addEventListener("pointerleave", () => setHoveredCircuit(null));
+    g.addEventListener("click", () => {
+      const sid = g.dataset.slotId;
+      if (dbState.forbiddenSlots.has(sid)) {
+        dbState.forbiddenSlots.delete(sid);
+        clearDbPresetActive();
+        renderDuctBank();
+      } else {
+        const freeAfter = dbState.rows * dbState.cols - (dbState.forbiddenSlots.size + 1);
+        if (freeAfter >= dbState.feeders.length) {
+          dbState.forbiddenSlots.add(sid);
+          clearDbPresetActive();
+          renderDuctBank();
+        } else {
+          flashDuctHint(`All ${dbState.feeders.length} free ducts occupied; remove a feeder to block ${sid}`);
+        }
+      }
+    });
+  });
+
+  const seqMap = new Map(seq ? seq.per_circuit.map(r => [r.circuit_id, r]) : []);
+  const ampMap = new Map(prob.circuits.map(c => [c.id, c.load_current_a]));
+  document.getElementById("db-table-body").innerHTML = sol.per_circuit.map(r => {
+    const sq = seqMap.get(r.circuit_id);
+    const pass = r.conductor_temp_c <= r.t_max_c + 1e-6;
+    const sqPass = sq ? sq.conductor_temp_c <= r.t_max_c + 1e-6 : true;
+    return `
+      <tr data-cid="${r.circuit_id}">
+        <td><strong>${r.circuit_id}</strong></td>
+        <td>${ampMap.get(r.circuit_id)} A</td>
+        <td class="left">${sq ? sq.slot_id : "--"}</td>
+        <td class="${sqPass ? "" : "txt-bad"}">${sq ? sq.conductor_temp_c.toFixed(2) + " \u00B0C" : "--"}</td>
+        <td class="left"><strong>${r.slot_id}</strong></td>
+        <td class="${pass ? "txt-ok" : "txt-bad"}"><strong>${r.conductor_temp_c.toFixed(2)} \u00B0C</strong></td>
+        <td>+${r.self_temp_rise_c.toFixed(2)} K</td>
+        <td>+${r.mutual_temp_rise_c.toFixed(2)} K</td>
+        <td>${r.rated_ampacity_a.toFixed(1)} A</td>
+        <td class="${pass ? "txt-ok" : "txt-bad"}">${r.headroom_c >= 0 ? "+" : ""}${r.headroom_c.toFixed(2)} K</td>
+      </tr>`;
+  }).join("");
+
+  document.querySelectorAll("#db-table-body tr[data-cid]").forEach(tr => {
+    tr.addEventListener("pointerenter", () => setHoveredCircuit(tr.dataset.cid));
+    tr.addEventListener("pointerleave", () => setHoveredCircuit(null));
+  });
+
+  if (dbState.hoveredCid) setHoveredCircuit(dbState.hoveredCid);
+}
+
+function renderDuctBank() {
+  dbDirty = false;
+  syncDbActionButtons();
+  document.getElementById("db-spacing-in").textContent = `${(dbState.spacing * 39.3701).toFixed(1)} in`;
+  document.getElementById("db-depth-ft").textContent = `${(dbState.depth * 3.28084).toFixed(1)} ft`;
+  document.getElementById("db-rho-cm").textContent = `${Math.round(dbState.rhoSoil * 100)} \u00B0C\u00B7cm/W`;
+  document.getElementById("db-mu-val").textContent = `\u03BC=${neherMcGrathLossFactor(dbState.lf).toFixed(2)}`;
+
+  const seqId = ++dbState.solveSeq;
+  const probFast = buildDbProblem(85);
+  dbState.lastProblem = probFast;
+  document.getElementById("db-dim-readout").textContent =
+    `${probFast.concrete_envelope.width_m.toFixed(2)} \u00D7 ${probFast.concrete_envelope.height_m.toFixed(2)} m`;
+
+  const sol = solveDuctBank(probFast);
+  const seq = evaluateSequentialBaseline(probFast);
+  dbState.lastSolution = sol;
+
+  applyDuctBankSolution(probFast, sol, seq);
+
+  if (dbRefineTimer) clearTimeout(dbRefineTimer);
+  if (sol.status === "CERTIFIED_GAP" && dbWorkerSupported) {
+    dbRefineTimer = setTimeout(() => {
+      if (seqId !== dbState.solveSeq) return;
+      if (dbWorkerBusy && dbWorker) {
+        dbWorker.terminate();
+        dbWorker = spawnDbWorker();
+      }
+      if (dbWorker) {
+        dbWorkerBusy = true;
+        dbWorker.postMessage({ seq: seqId, prob: buildDbProblem(850) });
+      }
+    }, 120);
+  }
+}
+
+document.getElementById("db-copy-csv").addEventListener("click", () => {
+  const sol = dbState.lastSolution;
+  const prob = dbState.lastProblem;
+  if (!sol || !prob || !sol.per_circuit.length) return;
+  const slotMap = new Map(prob.slots.map(s => [s.id, s]));
+  const ampMap = new Map(prob.circuits.map(c => [c.id, c.load_current_a]));
+  const lines = ["circuit_id,slot_id,x_m,y_depth_m,x_in,y_depth_in,load_a,temp_c,mutual_rise_c,rated_ampacity_a"];
+  for (const r of sol.per_circuit) {
+    const s = slotMap.get(r.slot_id);
+    lines.push([
+      r.circuit_id, r.slot_id,
+      s.x_m.toFixed(4), s.y_depth_m.toFixed(4),
+      (s.x_m * 39.3701).toFixed(2), (s.y_depth_m * 39.3701).toFixed(2),
+      ampMap.get(r.circuit_id),
+      r.conductor_temp_c.toFixed(2),
+      r.mutual_temp_rise_c.toFixed(2),
+      r.rated_ampacity_a.toFixed(1)
+    ].join(","));
+  }
+  navigator.clipboard?.writeText(lines.join("\n"));
+  const btn = document.getElementById("db-copy-csv");
+  btn.textContent = "Copied CSV";
+  setTimeout(() => { btn.textContent = "Copy SKM CSV"; }, 1400);
+});
+
+// ============================================================================
+// TOOL 02: IEC 60853-2 CYCLIC BURIAL & SOIL UNCERTAINTY BOUNDS
+// ============================================================================
+
+function makeSolarBell(peakA) {
+  return Array.from({ length: 24 }, (_, h) =>
+    (h >= 6 && h <= 18) ? Math.round(peakA * Math.sin(((h - 6) * PI) / 12)) : 0
+  );
+}
+
+function makeBess2Peak(chgA, disA) {
+  const a = new Array(24).fill(0);
+  for (let h = 2; h < 6; h++) a[h] = chgA;
+  for (let h = 17; h < 21; h++) a[h] = disA;
+  return a;
+}
+
+const CY_PRESETS = {
+  bess_solar_safe: {
+    depth: 0.91, scale: 0.95, amb: 20, tmax: 90,
+    rhoMin: 0.70, rhoMax: 1.20, dMin: 3.5, dMax: 7.5,
+    circuits: [
+      { id: "BESS-1", slotX: 0.00, baseProfile: makeBess2Peak(360, 420) },
+      { id: "SOLAR-1", slotX: 0.25, baseProfile: makeSolarBell(400) }
+    ]
+  },
+  bess_pulse: {
+    depth: 1.10, scale: 1.00, amb: 20, tmax: 90,
+    rhoMin: 0.70, rhoMax: 1.20, dMin: 3.5, dMax: 7.5,
+    circuits: [
+      { id: "BESS-4HR", slotX: 0.00, baseProfile: [0,0,220,220,220,0, 0,0,0,0,0,0, 0,0,0,0,0,460, 460,460,460,0,0,0] }
+    ]
+  },
+  datacenter_flat: {
+    depth: 1.80, scale: 1.00, amb: 20, tmax: 90,
+    rhoMin: 0.70, rhoMax: 1.20, dMin: 3.5, dMax: 7.5,
+    circuits: [
+      { id: "DC-FEEDER", slotX: 0.00, baseProfile: [380,380,375,375,375,380, 390,400,410,415,420,420, 420,420,420,415,410,405, 400,395,390,385,380,380] }
+    ]
+  },
+  bench_overload: {
+    depth: 0.9144, scale: 1.00, amb: 20, tmax: 90,
+    rhoMin: 0.70, rhoMax: 1.20, dMin: 3.5, dMax: 7.5,
+    circuits: [
+      { id: "BESS-1", slotX: 0.00, baseProfile: makeBess2Peak(360, 420) },
+      { id: "SOLAR-1", slotX: 0.25, baseProfile: makeSolarBell(400) }
+    ]
+  }
+};
+
+const cyState = {
+  depth: 0.91,
+  scale: 0.95,
+  amb: 20,
+  tmax: 90,
+  rhoMin: 0.70,
+  rhoMax: 1.20,
+  dMin: 3.5,
+  dMax: 7.5,
+  activeCircuitIdx: 0,
+  circuits: [],
+  lastProb: null,
+  lastRep: null,
+  lastDepthSeries: null
+};
+
+function clearCyPresetActive() {
+  document.querySelectorAll("[data-cy-preset]").forEach(b => b.classList.remove("is-active"));
+}
+
+function loadCyPreset(key) {
+  const p = CY_PRESETS[key];
+  cyState.depth = p.depth;
+  cyState.scale = p.scale;
+  cyState.amb = p.amb;
+  cyState.tmax = p.tmax;
+  cyState.rhoMin = p.rhoMin;
+  cyState.rhoMax = p.rhoMax;
+  cyState.dMin = p.dMin;
+  cyState.dMax = p.dMax;
+  cyState.activeCircuitIdx = 0;
+  cyState.circuits = p.circuits.map(c => ({ id: c.id, slotX: c.slotX, baseProfile: c.baseProfile.slice() }));
+
+  document.getElementById("cy-depth").value = String(p.depth);
+  document.getElementById("cy-scale").value = String(p.scale);
+  document.getElementById("cy-amb").value = String(p.amb);
+  document.getElementById("cy-tmax").value = String(p.tmax);
+  document.getElementById("cy-rho-min").value = p.rhoMin.toFixed(2);
+  document.getElementById("cy-rho-max").value = p.rhoMax.toFixed(2);
+  document.getElementById("cy-d-min").value = p.dMin.toFixed(1);
+  document.getElementById("cy-d-max").value = p.dMax.toFixed(1);
+
+  document.querySelectorAll("[data-cy-preset]").forEach(b => {
+    b.classList.toggle("is-active", b.dataset.cyPreset === key);
+  });
+
+  renderCyCircuitTabs();
+  renderSculptorBars();
+  cyDirty = true;
+  if (activeTabIdx === 1) renderCyclic(false);
+}
+
+function renderCyCircuitTabs() {
+  const box = document.getElementById("cy-circuit-tabs");
+  if (cyState.circuits.length <= 1) {
+    box.style.display = "none";
+    return;
+  }
+  box.style.display = "grid";
+  box.style.gridTemplateColumns = `repeat(${cyState.circuits.length}, 1fr)`;
+  box.innerHTML = cyState.circuits.map((c, idx) =>
+    `<button type="button" class="${idx === cyState.activeCircuitIdx ? "is-active" : ""}" data-cy-cidx="${idx}">${c.id}</button>`
+  ).join("");
+  box.querySelectorAll("button").forEach(btn => {
+    btn.addEventListener("click", () => {
+      cyState.activeCircuitIdx = Number(btn.dataset.cyCidx);
+      renderCyCircuitTabs();
+      renderSculptorBars();
+    });
+  });
+}
+
+function getSculptorCeiling() {
+  const prof = cyState.circuits[cyState.activeCircuitIdx].baseProfile;
+  const maxScaled = Math.max(0, ...prof.map(v => v * cyState.scale));
+  return Math.max(520, Math.ceil((maxScaled * 1.06) / 50) * 50);
+}
+
+function updateSculptorSummary(hoverHour = null) {
+  const prof = cyState.circuits[cyState.activeCircuitIdx].baseProfile;
+  const scaled = prof.map(v => v * cyState.scale);
+  const peak = Math.max(...scaled, 1e-9);
+  const avg = scaled.reduce((s, v) => s + v, 0) / 24;
+  if (hoverHour !== null && hoverHour >= 0 && hoverHour < 24) {
+    document.getElementById("cy-lf-readout").textContent =
+      `${String(hoverHour).padStart(2, "0")}:00 \u00B7 ${Math.round(scaled[hoverHour])} A`;
+  } else {
+    document.getElementById("cy-lf-readout").textContent =
+      `${Math.round(peak)} A \u00B7 LF ${(avg / peak).toFixed(2)}`;
+  }
+}
+
+function renderSculptorBars(hoverHour = null) {
+  const sc = document.getElementById("cy-sculptor");
+  const prof = cyState.circuits[cyState.activeCircuitIdx].baseProfile;
+  const maxRef = getSculptorCeiling();
+  sc.innerHTML = prof.map((a, h) => {
+    const pct = Math.min(100, Math.max(2.5, ((a * cyState.scale) / maxRef) * 100));
+    return `<div class="p-bar-wrap" data-h="${h}"><div class="p-bar" style="height:${pct.toFixed(1)}%"></div></div>`;
+  }).join("");
+  updateSculptorSummary(hoverHour);
+}
+
+// Smooth interpolated pointer drag sculpting on 24-hour bars
+{
+  const sc = document.getElementById("cy-sculptor");
+  let dragging = false;
+  let prevHour = null;
+  let prevBaseVal = null;
+  let dragCeiling = 520;
+
+  const getHourAndAmps = (e) => {
+    const rect = sc.getBoundingClientRect();
+    const xRatio = Math.max(0, Math.min(0.999, (e.clientX - rect.left) / rect.width));
+    const yRatio = Math.max(0, Math.min(1, 1 - (e.clientY - rect.top) / rect.height));
+    const hour = Math.floor(xRatio * 24);
+    const targetScaledAmps = Math.round((yRatio * dragCeiling) / 5) * 5;
+    return { hour, baseVal: targetScaledAmps / Math.max(0.2, cyState.scale) };
+  };
+
+  const applyPointer = (e, fast) => {
+    const { hour, baseVal } = getHourAndAmps(e);
+    const prof = cyState.circuits[cyState.activeCircuitIdx].baseProfile;
+    if (prevHour !== null && prevHour !== hour) {
+      const step = hour > prevHour ? 1 : -1;
+      const span = Math.abs(hour - prevHour);
+      for (let h = prevHour; h !== hour + step; h += step) {
+        const t = Math.abs(h - prevHour) / span;
+        prof[h] = prevBaseVal + t * (baseVal - prevBaseVal);
+      }
+    } else {
+      prof[hour] = baseVal;
+    }
+    prevHour = hour;
+    prevBaseVal = baseVal;
+    clearCyPresetActive();
+    renderSculptorBars(hour);
+    scheduleCyclicRender(fast);
+  };
+
+  sc.addEventListener("pointerdown", (e) => {
+    dragging = true;
+    prevHour = null;
+    dragCeiling = getSculptorCeiling();
+    try { sc.setPointerCapture(e.pointerId); } catch {}
+    applyPointer(e, true);
+  });
+  sc.addEventListener("pointermove", (e) => {
+    if (dragging) {
+      applyPointer(e, true);
+    } else {
+      const rect = sc.getBoundingClientRect();
+      const xRatio = Math.max(0, Math.min(0.999, (e.clientX - rect.left) / rect.width));
+      updateSculptorSummary(Math.floor(xRatio * 24));
+    }
+  });
+  sc.addEventListener("pointerup", () => { dragging = false; prevHour = null; renderCyclic(false); });
+  sc.addEventListener("pointercancel", () => { dragging = false; prevHour = null; renderCyclic(false); });
+  sc.addEventListener("pointerleave", () => { if (!dragging) updateSculptorSummary(null); });
+}
+
+document.querySelectorAll("[data-cy-preset]").forEach(btn => {
+  btn.addEventListener("click", () => loadCyPreset(btn.dataset.cyPreset));
+});
+
+let cySettleTimer = null;
+function scheduleCyclicRender(fast) {
+  if (!fast) {
+    if (cySettleTimer) clearTimeout(cySettleTimer);
+    renderCyclic(false);
+    return;
+  }
+  renderCyclic(true);
+  if (cySettleTimer) clearTimeout(cySettleTimer);
+  cySettleTimer = setTimeout(() => renderCyclic(false), 85);
+}
+
+function readCyControls(clampDom) {
+  cyState.depth = Number(document.getElementById("cy-depth").value) || 0.91;
+  cyState.scale = Number(document.getElementById("cy-scale").value) || 1.0;
+  cyState.tmax = Number(document.getElementById("cy-tmax").value) || 90;
+
+  const parseNum = (id, min, max, fallback) => {
+    const el = document.getElementById(id);
+    const raw = Number(el.value);
+    return Number.isFinite(raw) && el.value !== "" ? Math.min(max, Math.max(min, raw)) : fallback;
+  };
+
+  cyState.amb = parseNum("cy-amb", 5, 45, cyState.amb);
+  let rMin = parseNum("cy-rho-min", 0.30, 2.20, cyState.rhoMin);
+  let rMax = parseNum("cy-rho-max", 0.30, 2.50, cyState.rhoMax);
+  if (rMax < rMin) rMax = rMin;
+  let dMin = parseNum("cy-d-min", 1.0, 12.0, cyState.dMin);
+  let dMax = parseNum("cy-d-max", 1.0, 14.0, cyState.dMax);
+  if (dMax < dMin) dMax = dMin;
+
+  cyState.rhoMin = rMin;
+  cyState.rhoMax = rMax;
+  cyState.dMin = dMin;
+  cyState.dMax = dMax;
+
+  if (clampDom) {
+    document.getElementById("cy-amb").value = String(Math.round(cyState.amb));
+    document.getElementById("cy-rho-min").value = rMin.toFixed(2);
+    document.getElementById("cy-rho-max").value = rMax.toFixed(2);
+    document.getElementById("cy-d-min").value = dMin.toFixed(1);
+    document.getElementById("cy-d-max").value = dMax.toFixed(1);
+  }
+}
+
+["cy-depth", "cy-scale", "cy-amb", "cy-tmax", "cy-rho-min", "cy-rho-max", "cy-d-min", "cy-d-max"].forEach(id => {
+  const el = document.getElementById(id);
+  const isRange = el.type === "range";
+  const isSelect = el.tagName === "SELECT";
+  el.addEventListener("input", () => {
+    clearCyPresetActive();
+    readCyControls(false);
+    renderSculptorBars();
+    scheduleCyclicRender(isRange || !isSelect);
+  });
+  if (!isRange && !isSelect) {
+    el.addEventListener("change", () => {
+      clearCyPresetActive();
+      readCyControls(true);
+      renderSculptorBars();
+      renderCyclic(false);
+    });
+  }
+});
+
+function buildCyProblem(depthOverride, subintervalsOverride) {
+  const y = depthOverride ?? cyState.depth;
+  const ladder = [
+    { r_km_per_w: 0.35, c_j_per_km: 1200.0 },
+    { r_km_per_w: 0.30, c_j_per_km: 2400.0 }
+  ];
+  const slots = cyState.circuits.map((c, i) => ({
+    id: `R1C${i + 1}`,
+    x_m: c.slotX,
+    y_depth_m: y,
+    outer_radius_m: 0.057
+  }));
+  const circuits = cyState.circuits.map((c, i) => ({
+    id: c.id,
+    slot_id: `R1C${i + 1}`,
+    conductors_per_duct: 3,
+    r_dc20_ohm_per_m: 7.08e-5,
+    temp_coeff_alpha20: 0.00393,
+    skin_proximity_yc: 0.03,
+    dielectric_loss_w_per_m: 0.0,
+    shield_conduit_loss_mult: 1.0,
+    rc_ladder: ladder,
+    t_max_c: cyState.tmax,
+    load_profile_a: c.baseProfile.map(a => a * cyState.scale)
+  }));
+
+  return {
+    ambient_temp_c: cyState.amb,
+    rho_soil_range_km_per_w: [cyState.rhoMin, cyState.rhoMax],
+    diffusivity_range_m2_per_s: [cyState.dMin * 1e-7, cyState.dMax * 1e-7],
+    dt_seconds: 3600.0,
+    num_cycles_to_steady_periodic: 30,
+    diffusivity_subintervals: subintervalsOverride ?? 16,
+    slots,
+    circuits
+  };
+}
+
+function draw24hSvg(prob, rep) {
+  const W = 520;
+  const H = 310;
+  const padL = 48, padR = 18, padT = 22, padB = 34;
+  const pw = W - padL - padR;
+  const ph = H - padT - padB;
+
+  // Pick limiting circuit (highest peak temp)
+  let limIdx = 0;
+  for (let k = 1; k < rep.per_circuit.length; k++) {
+    if (rep.per_circuit[k].peak_temp_upper_bound_c > rep.per_circuit[limIdx].peak_temp_upper_bound_c) limIdx = k;
+  }
+  const lim = rep.per_circuit[limIdx];
+  const ub = lim.hourly_temp_upper_bound_c;
+  const moist = lim.hourly_moist_corner_c || ub;
+
+  const allVals = [...ub, ...moist, cyState.tmax, lim.steady_state_worst_temp_c, cyState.amb];
+  const yMin = Math.floor((Math.min(...allVals) - 4) / 5) * 5;
+  const yMax = Math.ceil((Math.max(...allVals) + 6) / 5) * 5;
+
+  const sx = (h) => padL + (h / 23) * pw;
+  const sy = (t) => padT + (1 - (t - yMin) / Math.max(1, yMax - yMin)) * ph;
+
+  let grid = "";
+  const spanY = yMax - yMin;
+  const stepY = spanY > 135 ? 30 : spanY > 90 ? 20 : spanY > 55 ? 15 : 10;
+  for (let yv = yMin; yv <= yMax; yv += stepY) {
+    const py = sy(yv).toFixed(1);
+    grid += `<line x1="${padL}" y1="${py}" x2="${W - padR}" y2="${py}" stroke="#efeff4" stroke-width="1" />`;
+    grid += `<text x="${padL - 7}" y="${(Number(py) + 3.5).toFixed(1)}" text-anchor="end" fill="#86868b" font-family="var(--font-sans)" font-size="10">${yv}&deg;</text>`;
+  }
+  for (const hr of [0, 6, 12, 18, 23]) {
+    const px = sx(hr).toFixed(1);
+    grid += `<line x1="${px}" y1="${padT}" x2="${px}" y2="${H - padB}" stroke="#f2f2f7" stroke-width="1" />`;
+    grid += `<text x="${px}" y="${H - 11}" text-anchor="middle" fill="#86868b" font-family="var(--font-sans)" font-size="10">${String(hr).padStart(2, "0")}:00</text>`;
+  }
+
+  const topPts = ub.map((t, h) => `${sx(h).toFixed(1)},${sy(t).toFixed(1)}`).join(" ");
+  const botPts = moist.map((t, h) => `${sx(h).toFixed(1)},${sy(t).toFixed(1)}`).reverse().join(" ");
+  const polyPts = `${topPts} ${botPts}`;
+
+  const isSafe = lim.peak_temp_upper_bound_c <= cyState.tmax;
+  const ubStroke = isSafe ? "#0071e3" : "#d70015";
+  const bandFill = isSafe ? "rgba(0, 113, 227, 0.11)" : "rgba(215, 0, 21, 0.09)";
+
+  let secondaryLine = "";
+  let legendSvg = "";
+  if (rep.per_circuit.length > 1) {
+    const other = rep.per_circuit[1 - limIdx];
+    const pts2 = other.hourly_temp_upper_bound_c.map((t, h) => `${sx(h).toFixed(1)},${sy(t).toFixed(1)}`).join(" ");
+    secondaryLine = `<polyline points="${pts2}" fill="none" stroke="#6e6e73" stroke-width="1.6" stroke-dasharray="3.5 3.5" />`;
+    legendSvg = `
+      <g transform="translate(${padL + 10}, ${H - padB - 13})">
+        <line x1="0" y1="0" x2="14" y2="0" stroke="${ubStroke}" stroke-width="2.2" />
+        <text class="halo" x="19" y="3.5" fill="#1d1d1f" font-family="var(--font-sans)" font-weight="500" font-size="9.5">${lim.circuit_id} UB</text>
+        <line x1="88" y1="0" x2="102" y2="0" stroke="#6e6e73" stroke-width="1.6" stroke-dasharray="3.5 3.5" />
+        <text class="halo" x="107" y="3.5" fill="#6e6e73" font-family="var(--font-sans)" font-weight="500" font-size="9.5">${other.circuit_id} UB</text>
+      </g>`;
+  }
+
+  const yLimNum = sy(cyState.tmax);
+  const ySteadyNum = sy(lim.steady_state_worst_temp_c);
+  const pkXNum = sx(lim.peak_step_index);
+  const pkYNum = sy(lim.peak_temp_upper_bound_c);
+
+  // De-collide Limit (left), Steady (right), Legend (bottom-left), and Peak (at pkXNum) across all scales
+  const limLblY = Math.max(padT + 12, Math.min(H - padB - 24, yLimNum - 5));
+  const steadyLblY = Math.max(padT + 12, Math.min(H - padB - 8, ySteadyNum - 5));
+
+  const pkClampedX = Math.min(W - padR - 68, Math.max(padL + 68, pkXNum));
+  const minBotPad = (rep.per_circuit.length > 1 && pkClampedX - 75 < padL + 205) ? 30 : 8;
+  const yLo = padT + 12;
+  const yHi = H - padB - minBotPad;
+  const overlapsLeft = pkClampedX - 74 < padL + 96;
+  const overlapsRight = pkClampedX + 74 > W - padR - 126;
+  const cands = [
+    pkYNum - 11,
+    pkYNum + 18,
+    steadyLblY + 20,
+    steadyLblY - 18,
+    limLblY + 20,
+    limLblY - 18
+  ].map(y => Math.max(yLo, Math.min(yHi, y)));
+  let pkLblY = cands[0];
+  let bestScore = -Infinity;
+  for (const cy of cands) {
+    let minSep = 999;
+    if (overlapsLeft) minSep = Math.min(minSep, Math.abs(cy - limLblY));
+    if (overlapsRight) minSep = Math.min(minSep, Math.abs(cy - steadyLblY));
+    const dotClear = Math.abs(cy - pkYNum) >= 10 ? 0 : -450;
+    const lineClear = (Math.abs(cy - yLimNum) >= 7.5 && Math.abs(cy - ySteadyNum) >= 7.5) ? 0 : -180;
+    const score = (minSep >= 18 ? 1000 : minSep * 25) + dotClear + lineClear - Math.abs(cy - pkYNum);
+    if (score > bestScore) {
+      bestScore = score;
+      pkLblY = cy;
+    }
+  }
+
+  return `
+    <svg viewBox="0 0 ${W} ${H}" id="svg-24h-plot" style="cursor:crosshair;" role="img" aria-label="24-hour conductor temperature envelope">
+      ${grid}
+      <rect x="${padL}" y="${padT}" width="${pw}" height="${ph}" fill="none" stroke="#e5e5ea" stroke-width="1" />
+
+      <!-- Soil Uncertainty Envelope [rho_min .. rho_max] -->
+      <polygon points="${polyPts}" fill="${bandFill}" />
+      <polyline points="${moist.map((t, h) => `${sx(h).toFixed(1)},${sy(t).toFixed(1)}`).join(" ")}" fill="none" stroke="#9ebce0" stroke-width="1.1" />
+
+      <!-- Steady-State NEC Worst Baseline -->
+      <line x1="${padL}" y1="${ySteadyNum.toFixed(1)}" x2="${W - padR}" y2="${ySteadyNum.toFixed(1)}" stroke="#86868b" stroke-width="1.3" stroke-dasharray="5 4" />
+
+      <!-- Insulation T_max Limit -->
+      <line x1="${padL}" y1="${yLimNum.toFixed(1)}" x2="${W - padR}" y2="${yLimNum.toFixed(1)}" stroke="#d70015" stroke-width="1.3" />
+
+      ${secondaryLine}
+
+      <!-- Certified Upper Bound -->
+      <polyline points="${topPts}" fill="none" stroke="${ubStroke}" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round" />
+      <circle cx="${pkXNum.toFixed(1)}" cy="${pkYNum.toFixed(1)}" r="4.2" fill="${ubStroke}" stroke="#ffffff" stroke-width="1.8" />
+
+      <!-- Interactive Hover Crosshair Overlay -->
+      <g id="cy-24h-xhair" style="display:none; pointer-events:none;">
+        <line id="cy-24h-xline" x1="${padL}" y1="${padT}" x2="${padL}" y2="${H - padB}" stroke="#1d1d1f" stroke-width="1" stroke-dasharray="2 2" />
+        <circle id="cy-24h-xdot-ub" cx="${padL}" cy="${padT}" r="3.8" fill="${ubStroke}" stroke="#ffffff" stroke-width="1.5" />
+        <circle id="cy-24h-xdot-moist" cx="${padL}" cy="${padT}" r="3" fill="#6e6e73" stroke="#ffffff" stroke-width="1.2" />
+      </g>
+
+      <!-- Haloed non-colliding labels -->
+      <text class="halo" x="${padL + 7}" y="${limLblY.toFixed(1)}" fill="#d70015" font-family="var(--font-sans)" font-weight="600" font-size="9.5">Limit ${cyState.tmax}&deg;C</text>
+      <text class="halo" x="${W - padR - 7}" y="${steadyLblY.toFixed(1)}" text-anchor="end" fill="#515154" font-family="var(--font-sans)" font-weight="500" font-size="9.5">Steady ${lim.steady_state_worst_temp_c.toFixed(1)}&deg;C</text>
+      <text class="halo" x="${pkClampedX.toFixed(1)}" y="${pkLblY.toFixed(1)}" text-anchor="middle" fill="${ubStroke}" font-family="var(--font-sans)" font-weight="600" font-size="10">${lim.circuit_id} Peak ${lim.peak_temp_upper_bound_c.toFixed(1)}&deg;C</text>
+      ${legendSvg}
+    </svg>`;
+}
+
+function drawDepthParadoxSvg() {
+  const W = 520;
+  const H = 310;
+  const padL = 48, padR = 18, padT = 22, padB = 34;
+  const pw = W - padL - padR;
+  const ph = H - padT - padB;
+
+  const depths = [0.50, 0.80, 1.10, 1.40, 1.75, 2.10, 2.50];
+  const steadyPts = [];
+  const cyclicPts = [];
+
+  for (const d of depths) {
+    // Use full 16 diffusivity sub-intervals so certified upper bound matches main solver identically
+    const p = buildCyProblem(d, 16);
+    const rep = solveCyclicThermal(p, { skipBisection: true });
+    steadyPts.push([d, rep.steady_state_worst_temp_c]);
+    cyclicPts.push([d, rep.peak_temp_upper_bound_c]);
+  }
+
+  const allY = [...steadyPts.map(v => v[1]), ...cyclicPts.map(v => v[1]), cyState.tmax];
+  const yMin = Math.floor((Math.min(...allY) - 4) / 5) * 5;
+  const yMax = Math.ceil((Math.max(...allY) + 6) / 5) * 5;
+
+  const sx = (d) => padL + ((d - 0.50) / 2.00) * pw;
+  const sy = (t) => padT + (1 - (t - yMin) / Math.max(1, yMax - yMin)) * ph;
+
+  let grid = "";
+  const spanY = yMax - yMin;
+  const stepY = spanY > 135 ? 30 : spanY > 90 ? 20 : spanY > 55 ? 15 : 10;
+  for (let yv = yMin; yv <= yMax; yv += stepY) {
+    const py = sy(yv).toFixed(1);
+    grid += `<line x1="${padL}" y1="${py}" x2="${W - padR}" y2="${py}" stroke="#efeff4" stroke-width="1" />`;
+    grid += `<text x="${padL - 7}" y="${(Number(py) + 3.5).toFixed(1)}" text-anchor="end" fill="#86868b" font-family="var(--font-sans)" font-size="10">${yv}&deg;</text>`;
+  }
+  for (const dv of [0.5, 1.0, 1.5, 2.0, 2.5]) {
+    const px = sx(dv).toFixed(1);
+    grid += `<line x1="${px}" y1="${padT}" x2="${px}" y2="${H - padB}" stroke="#f2f2f7" stroke-width="1" />`;
+    grid += `<text x="${px}" y="${H - 11}" text-anchor="middle" fill="#86868b" font-family="var(--font-sans)" font-size="10">${dv.toFixed(1)}m</text>`;
+  }
+
+  const sPoly = steadyPts.map(([d, t]) => `${sx(d).toFixed(1)},${sy(t).toFixed(1)}`).join(" ");
+  const cPoly = cyclicPts.map(([d, t]) => `${sx(d).toFixed(1)},${sy(t).toFixed(1)}`).join(" ");
+  const bandPoly = `${sPoly} ${cyclicPts.slice().reverse().map(([d, t]) => `${sx(d).toFixed(1)},${sy(t).toFixed(1)}`).join(" ")}`;
+
+  const curX = sx(cyState.depth).toFixed(1);
+  const yLimNum = sy(cyState.tmax);
+  const yLim = yLimNum.toFixed(1);
+  const limEndLblY = Math.max(padT + 12, Math.min(H - padB - 8, yLimNum - 5));
+  const endSteadyY = sy(steadyPts[steadyPts.length - 1][1]);
+  const endCyclicY = sy(cyclicPts[cyclicPts.length - 1][1]);
+  let stEndLblY = Math.max(padT + 12, Math.min(H - padB - 28, endSteadyY - 8));
+  let cycLblY = Math.min(H - padB - 7, Math.max(stEndLblY + 19, endCyclicY + 28));
+  if (cycLblY - stEndLblY < 19) stEndLblY = Math.max(padT + 12, cycLblY - 19);
+  const depthTagX = Math.min(W - padR - 28, Math.max(padL + 28, Number(curX)));
+
+  cyState.lastDepthSeries = { W, H, padL, padR, padT, padB, pw, ph, yMin, yMax, depths, steadyPts, cyclicPts };
+
+  return `
+    <svg viewBox="0 0 ${W} ${H}" id="svg-depth-plot" style="cursor:ew-resize;" role="img" aria-label="Peak conductor temperature versus burial depth (click or drag to set depth)">
+      ${grid}
+      <rect x="${padL}" y="${padT}" width="${pw}" height="${ph}" fill="none" stroke="#e5e5ea" stroke-width="1" />
+
+      <!-- Shaded Cyclic Heat-Sponge Credit Gap -->
+      <polygon points="${bandPoly}" fill="rgba(0, 113, 227, 0.09)" />
+
+      <!-- T_max Limit -->
+      <line x1="${padL}" y1="${yLim}" x2="${W - padR}" y2="${yLim}" stroke="#d70015" stroke-width="1.3" />
+
+      <!-- Active Depth Marker -->
+      <line id="cy-depth-xline" x1="${curX}" y1="${padT - 3}" x2="${curX}" y2="${H - padB}" stroke="#0071e3" stroke-width="1.3" stroke-dasharray="3 3" />
+
+      <!-- Steady-State Curve (LF = 1.0) -->
+      <polyline points="${sPoly}" fill="none" stroke="#86868b" stroke-width="1.6" stroke-dasharray="5 4" />
+
+      <!-- Certified Cyclic Upper Bound Curve -->
+      <polyline points="${cPoly}" fill="none" stroke="#0071e3" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round" />
+
+      <!-- Haloed non-colliding labels (depth tag placed in top header margin above plot frame) -->
+      <text class="halo" x="${padL + 7}" y="${limEndLblY.toFixed(1)}" fill="#d70015" font-family="var(--font-sans)" font-weight="600" font-size="9.5">Limit ${cyState.tmax}&deg;C</text>
+      <text class="halo" id="cy-depth-xtag" x="${depthTagX.toFixed(1)}" y="${padT - 7}" text-anchor="middle" fill="#0071e3" font-family="var(--font-mono)" font-weight="600" font-size="9">y = ${cyState.depth.toFixed(2)} m</text>
+      <text class="halo" x="${W - padR - 7}" y="${stEndLblY.toFixed(1)}" text-anchor="end" fill="#515154" font-family="var(--font-sans)" font-weight="500" font-size="9.5">Steady (NEC LF = 1.0)</text>
+      <text class="halo" x="${W - padR - 7}" y="${cycLblY.toFixed(1)}" text-anchor="end" fill="#0071e3" font-family="var(--font-sans)" font-weight="600" font-size="9.5">Certified Cyclic UB</text>
+    </svg>`;
+}
+
+function renderCyclic(fastPreview = false) {
+  if (!fastPreview) cyDirty = false;
+  const depthFt = (cyState.depth * 3.28084).toFixed(1);
+  document.getElementById("cy-depth-ft").textContent = `${depthFt} ft`;
+  document.getElementById("cy-depth-lbl").textContent = `${cyState.depth.toFixed(2)} m (${depthFt} ft)`;
+  document.getElementById("cy-scale-lbl").textContent = `${cyState.scale.toFixed(2)}x`;
+  document.getElementById("cy-box-cm").textContent =
+    `${Math.round(cyState.rhoMin * 100)}..${Math.round(cyState.rhoMax * 100)} \u00B0C\u00B7cm/W`;
+
+  const prob = buildCyProblem(undefined, 16);
+  const rep = solveCyclicThermal(prob, { includeMoistCorner: true, skipBisection: fastPreview });
+
+  const pkEl = document.getElementById("cy-kpi-peak");
+  const safeEl = document.getElementById("cy-kpi-safe");
+  pkEl.textContent = `${rep.peak_temp_upper_bound_c.toFixed(2)} \u00B0C`;
+  pkEl.className = `kpi-val ${rep.certified_safe ? "txt-ok" : "txt-bad"}`;
+  safeEl.textContent = rep.certified_safe
+    ? `Certified safe (<= ${cyState.tmax}\u00B0C across box)`
+    : `Exceeds ${cyState.tmax}\u00B0C in dry soil corner`;
+
+  const stPass = rep.steady_state_worst_temp_c <= cyState.tmax;
+  const stEl = document.getElementById("cy-kpi-steady");
+  stEl.textContent = `${rep.steady_state_worst_temp_c.toFixed(2)} \u00B0C`;
+  stEl.className = `kpi-val ${stPass ? "" : "txt-bad"}`;
+
+  const mDisp = fastPreview
+    ? Math.max(...rep.per_circuit.map(c => c.certified_cyclic_rating_factor))
+    : rep.certified_cyclic_rating_factor;
+  document.getElementById("cy-kpi-credit").textContent = `\u2212${rep.cyclic_temp_credit_c.toFixed(2)} \u00B0C`;
+  document.getElementById("cy-kpi-mfactor").textContent =
+    `M_cyclic = ${mDisp.toFixed(3)}x ampacity factor`;
+
+  document.getElementById("cy-kpi-corner").textContent =
+    `\u03C1 = ${rep.worst_case_corner.rho_soil_km_per_w.toFixed(2)}`;
+  document.getElementById("cy-kpi-err").textContent =
+    `\u03B4 = ${(rep.worst_case_corner.diffusivity_m2_per_s * 1e7).toFixed(2)}e-7 m\u00B2/s \u00B7 \u03B5=${rep.higham_f64_error_bound_c.toExponential(1)}\u00B0C`;
+
+  const deltaMid = 0.5 * (cyState.dMin + cyState.dMax) * 1e-7;
+  const tauHours = (cyState.depth * cyState.depth) / (deltaMid * 3600);
+  document.getElementById("cy-tau-readout").textContent =
+    `Soil \u03C4 \u2248 ${tauHours.toFixed(0)} hrs (${(tauHours / 24).toFixed(1)} d)`;
+  document.getElementById("cy-hover-readout").textContent = "Band: [\u03C1 min .. \u03C1 max]";
+
+  document.getElementById("cy-perf-meta").textContent =
+    `16 diffusivity sub-intervals \u00B7 30 cycles + tail \u00B7 ${rep.elapsed_ms.toFixed(0)} ms`;
+
+  if (activeTabIdx === 1) {
+    document.getElementById("tel-dot").className = `dot ${rep.certified_safe ? "" : "bad"}`;
+    document.getElementById("tel-text").textContent =
+      `IEC 60853-2 \u00B7 ${rep.certified_safe ? "Certified Safe" : "Over Limit"} \u00B7 ${rep.elapsed_ms.toFixed(0)} ms`;
+  }
+
+  cyState.lastProb = prob;
+  cyState.lastRep = rep;
+
+  document.getElementById("cy-svg-24h").innerHTML = draw24hSvg(prob, rep);
+  bind24hHover(prob, rep);
+  if (!fastPreview || !document.getElementById("cy-svg-depth").innerHTML) {
+    document.getElementById("cy-svg-depth").innerHTML = drawDepthParadoxSvg();
+    bindDepthScrub();
+  } else if (cyState.lastDepthSeries) {
+    // Move vertical depth marker smoothly during fast slider drag without full 7-point recompute
+    const ds = cyState.lastDepthSeries;
+    const cx = ds.padL + ((cyState.depth - 0.50) / 2.00) * ds.pw;
+    const ln = document.getElementById("cy-depth-xline");
+    const tg = document.getElementById("cy-depth-xtag");
+    if (ln) { ln.setAttribute("x1", cx.toFixed(1)); ln.setAttribute("x2", cx.toFixed(1)); }
+    if (tg) {
+      tg.setAttribute("x", Math.min(ds.W - ds.padR - 28, Math.max(ds.padL + 28, cx)).toFixed(1));
+      tg.textContent = `y = ${cyState.depth.toFixed(2)} m`;
+    }
+  }
+
+  document.getElementById("cy-table-body").innerHTML = rep.per_circuit.map((r, k) => {
+    const prof = prob.circuits[k].load_profile_a;
+    const peakA = Math.max(...prof, 0);
+    const avgA = prof.reduce((s, v) => s + v, 0) / prof.length;
+    const lf = peakA > 0 ? avgA / peakA : 0;
+    const pass = r.peak_temp_upper_bound_c <= r.t_max_c;
+    return `
+      <tr>
+        <td><strong>${r.circuit_id}</strong></td>
+        <td class="left">${r.slot_id} (y=${cyState.depth.toFixed(2)}m)</td>
+        <td>${peakA.toFixed(0)} A</td>
+        <td>${lf.toFixed(2)}</td>
+        <td class="${r.steady_state_worst_temp_c <= r.t_max_c ? "" : "txt-bad"}">${r.steady_state_worst_temp_c.toFixed(2)} \u00B0C</td>
+        <td class="${pass ? "txt-ok" : "txt-bad"}"><strong>${r.peak_temp_upper_bound_c.toFixed(2)} \u00B0C</strong></td>
+        <td>${String(r.peak_step_index).padStart(2, "0")}:00</td>
+        <td class="txt-ok">\u2212${r.cyclic_temp_credit_c.toFixed(2)} K</td>
+        <td>${r.certified_cyclic_rating_factor.toFixed(3)}x</td>
+        <td class="${pass ? "txt-ok" : "txt-bad"}">${r.headroom_c >= 0 ? "+" : ""}${r.headroom_c.toFixed(2)} K</td>
+      </tr>`;
+  }).join("");
+}
+
+function bind24hHover(prob, rep) {
+  const svg = document.getElementById("svg-24h-plot");
+  if (!svg) return;
+  const W = 520, H = 310, padL = 48, padR = 18, padT = 22, padB = 34;
+  const pw = W - padL - padR, ph = H - padT - padB;
+  let limIdx = 0;
+  for (let k = 1; k < rep.per_circuit.length; k++) {
+    if (rep.per_circuit[k].peak_temp_upper_bound_c > rep.per_circuit[limIdx].peak_temp_upper_bound_c) limIdx = k;
+  }
+  const lim = rep.per_circuit[limIdx];
+  const ub = lim.hourly_temp_upper_bound_c;
+  const moist = lim.hourly_moist_corner_c || ub;
+  const amps = prob.circuits[limIdx].load_profile_a;
+  const allVals = [...ub, ...moist, cyState.tmax, lim.steady_state_worst_temp_c, cyState.amb];
+  const yMin = Math.floor((Math.min(...allVals) - 4) / 5) * 5;
+  const yMax = Math.ceil((Math.max(...allVals) + 6) / 5) * 5;
+  const sx = (h) => padL + (h / 23) * pw;
+  const sy = (t) => padT + (1 - (t - yMin) / Math.max(1, yMax - yMin)) * ph;
+
+  const xhair = document.getElementById("cy-24h-xhair");
+  const xline = document.getElementById("cy-24h-xline");
+  const dotUb = document.getElementById("cy-24h-xdot-ub");
+  const dotMoist = document.getElementById("cy-24h-xdot-moist");
+  const readout = document.getElementById("cy-hover-readout");
+
+  svg.addEventListener("pointermove", (e) => {
+    const rect = svg.getBoundingClientRect();
+    const xSvg = ((e.clientX - rect.left) / rect.width) * W;
+    const h = Math.max(0, Math.min(23, Math.round(((xSvg - padL) / pw) * 23)));
+    const px = sx(h).toFixed(1);
+    xhair.style.display = "block";
+    xline.setAttribute("x1", px);
+    xline.setAttribute("x2", px);
+    dotUb.setAttribute("cx", px);
+    dotUb.setAttribute("cy", sy(ub[h]).toFixed(1));
+    dotMoist.setAttribute("cx", px);
+    dotMoist.setAttribute("cy", sy(moist[h]).toFixed(1));
+    readout.textContent = `${String(h).padStart(2, "0")}:00 \u00B7 ${Math.round(amps[h])} A \u00B7 ${moist[h].toFixed(1)}..${ub[h].toFixed(1)}\u00B0C`;
+  });
+  svg.addEventListener("pointerleave", () => {
+    xhair.style.display = "none";
+    readout.textContent = "Band: [\u03C1 min .. \u03C1 max]";
+  });
+}
+
+function bindDepthScrub() {
+  const svg = document.getElementById("svg-depth-plot");
+  if (!svg) return;
+  const W = 520, padL = 48, padR = 18;
+  const pw = W - padL - padR;
+  let scrubbing = false;
+
+  const setDepthFromEvent = (e, fast) => {
+    const rect = svg.getBoundingClientRect();
+    const xSvg = ((e.clientX - rect.left) / rect.width) * W;
+    const ratio = Math.max(0, Math.min(1, (xSvg - padL) / pw));
+    const d = Math.round((0.50 + ratio * 2.00) * 20) / 20;
+    cyState.depth = d;
+    document.getElementById("cy-depth").value = d.toFixed(2);
+    clearCyPresetActive();
+    scheduleCyclicRender(fast);
+  };
+
+  svg.addEventListener("pointerdown", (e) => {
+    scrubbing = true;
+    try { svg.setPointerCapture(e.pointerId); } catch {}
+    setDepthFromEvent(e, true);
+  });
+  svg.addEventListener("pointermove", (e) => {
+    if (scrubbing) setDepthFromEvent(e, true);
+  });
+  svg.addEventListener("pointerup", () => {
+    if (scrubbing) { scrubbing = false; renderCyclic(false); }
+  });
+  svg.addEventListener("pointercancel", () => {
+    if (scrubbing) { scrubbing = false; renderCyclic(false); }
+  });
+}
+
+// Initialize both tool states & URL hash routing (#cyclic / #cyclic-dc)
+loadCyPreset("bess_solar_safe");
+loadDbPreset("rescue_90c");
+if (window.location.hash === "#cyclic") {
+  selectTab(1, false);
+} else if (window.location.hash === "#cyclic-dc") {
+  loadCyPreset("datacenter_flat");
+  selectTab(1, false);
+} else {
+  // Pre-warm Tab 2 right after Tab 1 paints so even the very first Tab 1 -> Tab 2 click is <0.2ms instant
+  if (window.requestIdleCallback) {
+    window.requestIdleCallback(() => { if (cyDirty) renderCyclic(false); }, { timeout: 60 });
+  } else {
+    setTimeout(() => { if (cyDirty) renderCyclic(false); }, 30);
+  }
+}
+  </script>
+</body>
+</html>
