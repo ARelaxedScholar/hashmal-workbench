@@ -827,13 +827,13 @@
         </button>
         <button type="button" role="tab" id="tab-cyclic" aria-selected="false" tabindex="-1">
           <span class="tab-num">02</span>
-          <span>Cyclic Burial &amp; Soil Bounds</span>
+          <span>Cyclic Burial &amp; Duty</span>
         </button>
       </div>
 
       <div class="telemetry" id="global-telemetry">
         <span class="dot" id="tel-dot"></span>
-        <span id="tel-text">Rust WASM &middot; Loading...</span>
+        <span id="tel-text">Loading...</span>
       </div>
     </div>
   </header>
@@ -847,8 +847,8 @@
         <div class="rail-sec">
           <div class="sec-head"><span>Presets</span><span id="db-spec-pill">500 kcmil Cu</span></div>
           <div class="preset-grid" id="db-presets">
-            <button type="button" class="btn is-active" data-db-preset="rescue_90c">3&times;4 &middot; 90&deg;C Rescue</button>
-            <button type="button" class="btn" data-db-preset="hetero_2x3">2&times;3 &middot; 4 Hetero</button>
+            <button type="button" class="btn is-active" data-db-preset="rescue_90c">3&times;4 &middot; 6 Feeders</button>
+            <button type="button" class="btn" data-db-preset="hetero_2x3">2&times;3 &middot; 4 Feeders</button>
             <button type="button" class="btn" data-db-preset="sym_3x4">3&times;4 &middot; 6&times;290 A</button>
             <button type="button" class="btn" data-db-preset="mixed_bess">3&times;4 &middot; Mixed Sizes</button>
           </div>
@@ -979,12 +979,12 @@
       <div class="stage">
         <div class="kpi-strip">
           <div class="kpi-cell">
-            <div class="kpi-label">Optimal Peak Temp</div>
+            <div class="kpi-label">Optimized Peak Temp</div>
             <div class="kpi-val" id="db-kpi-opt">--</div>
             <div class="kpi-sub" id="db-kpi-opt-sub">--</div>
           </div>
           <div class="kpi-cell">
-            <div class="kpi-label">Row-Order Baseline</div>
+            <div class="kpi-label">Sequential Baseline</div>
             <div class="kpi-val" id="db-kpi-seq">--</div>
             <div class="kpi-sub" id="db-kpi-delta">--</div>
           </div>
@@ -994,7 +994,7 @@
             <div class="kpi-sub" id="db-kpi-margin">--</div>
           </div>
           <div class="kpi-cell">
-            <div class="kpi-label">Solver Certificate</div>
+            <div class="kpi-label">Layout Status</div>
             <div class="kpi-val" id="db-kpi-status">--</div>
             <div class="kpi-sub" id="db-kpi-perf">--</div>
           </div>
@@ -1003,7 +1003,7 @@
         <div class="vis-grid">
           <div class="vis-pane">
             <div class="pane-bar">
-              <span class="pane-title" id="db-seq-title">Row-Order Placement (R1C1 &rarr; R2C2)</span>
+              <span class="pane-title" id="db-seq-title">Sequential Placement (R1C1 &rarr; R2C2)</span>
               <span class="pane-meta" id="db-seq-tag">--</span>
             </div>
             <div class="svg-box" id="db-svg-seq"></div>
@@ -1011,7 +1011,7 @@
 
           <div class="vis-pane">
             <div class="pane-bar">
-              <span class="pane-title">Branch-and-Bound Global Optimum</span>
+              <span class="pane-title">Optimized Slot Layout</span>
               <span class="pane-meta" id="db-opt-hint">Click any duct to block or unblock</span>
             </div>
             <div class="svg-box" id="db-svg-opt"></div>
@@ -1020,7 +1020,7 @@
 
         <div class="table-sec">
           <div class="pane-bar">
-            <span class="pane-title">Per-Circuit Thermal Equilibrium &amp; SKM Impedance Schedule</span>
+            <span class="pane-title">Circuit Thermal &amp; Impedance Schedule</span>
             <div style="display:flex; gap:6px;">
               <button type="button" class="btn btn-sm" id="db-send-cyclic">Send Bank to Tab 02 &rarr;</button>
               <button type="button" class="btn btn-sm btn-outline" id="db-copy-csv">Copy SKM CSV</button>
@@ -1033,10 +1033,10 @@
                   <th>Circuit</th>
                   <th class="left">Conductor</th>
                   <th>Load</th>
-                  <th class="left">Row Slot</th>
-                  <th>Row &deg;C</th>
-                  <th class="left">Opt Slot</th>
-                  <th>Opt &deg;C</th>
+                  <th class="left">Seq. Slot</th>
+                  <th>Seq. &deg;C</th>
+                  <th class="left">Opt. Slot</th>
+                  <th>Opt. &deg;C</th>
                   <th>Self &Delta;T</th>
                   <th>Mutual &Delta;T</th>
                   <th>Rated Amps</th>
@@ -1133,7 +1133,7 @@
         </div>
 
         <div class="rail-sec">
-          <div class="sec-head"><span>Soil Uncertainty Box</span><span id="cy-box-cm">70..120 &deg;C&middot;cm/W</span></div>
+          <div class="sec-head"><span>Soil Range (Moist to Dry)</span><span id="cy-box-cm">70..120 &deg;C&middot;cm/W</span></div>
           <div class="ctrl-grid">
             <div class="field">
               <label for="cy-rho-min"><span>&rho; Min (Moist)</span><span class="unit">K&middot;m/W</span></label>
@@ -1167,7 +1167,7 @@
             </div>
             <div class="field">
               <label><span>Daily Duty</span><span class="unit" id="cy-lf-readout">LF 0.31</span></label>
-              <div class="badge" id="cy-source-badge" style="height:31px; justify-content:center;">24h Sculpted</div>
+              <div class="badge" id="cy-source-badge" style="height:31px; justify-content:center;">Custom 24h</div>
             </div>
           </div>
           <div class="profile-sculptor" id="cy-sculptor" aria-label="24-hour current profile editor"></div>
@@ -1186,22 +1186,22 @@
       <div class="stage">
         <div class="kpi-strip">
           <div class="kpi-cell">
-            <div class="kpi-label">Certified Cyclic Peak (UB)</div>
+            <div class="kpi-label">Cyclic Peak Temp</div>
             <div class="kpi-val" id="cy-kpi-peak">--</div>
             <div class="kpi-sub" id="cy-kpi-safe">--</div>
           </div>
           <div class="kpi-cell">
-            <div class="kpi-label">Steady-State NEC Baseline</div>
+            <div class="kpi-label">Continuous Peak (LF 1.0)</div>
             <div class="kpi-val" id="cy-kpi-steady">--</div>
             <div class="kpi-sub" id="cy-kpi-steady-sub">Continuous peak at &rho; max</div>
           </div>
           <div class="kpi-cell">
-            <div class="kpi-label">Certified Cyclic Ampacity</div>
+            <div class="kpi-label">Cyclic Ampacity</div>
             <div class="kpi-val" id="cy-kpi-amp">--</div>
             <div class="kpi-sub" id="cy-kpi-mfactor">--</div>
           </div>
           <div class="kpi-cell">
-            <div class="kpi-label">Soil Settling &amp; Corner</div>
+            <div class="kpi-label">Soil Settling Time</div>
             <div class="kpi-val" id="cy-kpi-corner">--</div>
             <div class="kpi-sub" id="cy-kpi-err">--</div>
           </div>
@@ -1211,15 +1211,15 @@
         <div class="sizing-strip">
           <div class="sizing-card">
             <div class="sizing-head">
-              <span>Min Size &middot; Steady (LF=1.0)</span>
-              <span class="badge" id="cy-sz-steady-tag">Continuous</span>
+              <span>Min Conductor &middot; Continuous</span>
+              <span class="badge" id="cy-sz-steady-tag">LF = 1.0</span>
             </div>
             <div class="sizing-main" id="cy-sz-steady">--</div>
             <div class="sizing-note" id="cy-sz-steady-sub">--</div>
           </div>
           <div class="sizing-card">
             <div class="sizing-head">
-              <span>Min Size &middot; Certified Cyclic</span>
+              <span>Min Conductor &middot; Cyclic</span>
               <span class="badge ok" id="cy-sz-cyclic-tag">IEC 60853-2</span>
             </div>
             <div class="sizing-main" id="cy-sz-cyclic">--</div>
@@ -1227,8 +1227,8 @@
           </div>
           <div class="sizing-card">
             <div class="sizing-head">
-              <span>75&deg;C Lug Floor &middot; NEC 110.14(C)</span>
-              <span class="badge" id="cy-sz-lug-tag">Table 310.16</span>
+              <span>75&deg;C Termination Limit</span>
+              <span class="badge" id="cy-sz-lug-tag">NEC 110.14(C)</span>
             </div>
             <div class="sizing-main" id="cy-sz-lug">--</div>
             <div class="sizing-note" id="cy-sz-lug-sub">--</div>
@@ -1238,8 +1238,8 @@
         <div class="vis-grid">
           <div class="vis-pane">
             <div class="pane-bar">
-              <span class="pane-title">24-Hour Temperature Envelope</span>
-              <span class="pane-meta" id="cy-hover-readout">Band: [&rho; min .. &rho; max]</span>
+              <span class="pane-title">24-Hour Conductor Temperature</span>
+              <span class="pane-meta" id="cy-hover-readout">Moist to dry soil band</span>
             </div>
             <div class="svg-box" id="cy-svg-24h"></div>
           </div>
@@ -1247,7 +1247,7 @@
           <div class="vis-pane">
             <div class="pane-bar">
               <span class="pane-title">Peak Temp vs. Burial Depth</span>
-              <span class="pane-meta" id="cy-tau-readout">t_settle &approx; 2&middot;y&sup2;/&delta;</span>
+              <span class="pane-meta" id="cy-tau-readout">Settling time</span>
             </div>
             <div class="svg-box" id="cy-svg-depth"></div>
           </div>
@@ -1255,7 +1255,7 @@
 
         <div class="table-sec">
           <div class="pane-bar">
-            <span class="pane-title">Certified IEC 60853-2 Circuit Ampacity &amp; Thermal Schedule</span>
+            <span class="pane-title">Circuit Cyclic Ampacity &amp; Thermal Schedule</span>
             <div style="display:flex; align-items:center; gap:8px;">
               <span class="pane-meta" id="cy-perf-meta">--</span>
               <button type="button" class="btn btn-sm btn-outline" id="cy-copy-csv">Copy Cyclic CSV</button>
@@ -1273,7 +1273,7 @@
                   <th>Steady Amps</th>
                   <th>Cyclic Amps</th>
                   <th>Steady &deg;C</th>
-                  <th>Cyclic UB &deg;C</th>
+                  <th>Cyclic Peak</th>
                   <th>Headroom</th>
                 </tr>
               </thead>
@@ -1510,12 +1510,12 @@ function syncTelemetryBadge() {
     const pass = sol.peak_temp_c <= dbState.tmax + 1e-6;
     document.getElementById("tel-dot").className = `dot ${pass ? "" : "bad"}`;
     document.getElementById("tel-text").textContent =
-      `Rust WASM \u00B7 IEC 60287 \u00B7 ${formatStatusLabel(sol.status)} \u00B7 ${sol.elapsed_ms.toFixed(1)} ms`;
+      `IEC 60287 \u00B7 ${pass ? "Pass" : "Over " + dbState.tmax + "\u00B0C"} (${sol.peak_temp_c.toFixed(1)}\u00B0C)`;
   } else if (activeTabIdx === 1 && cyState.lastRep) {
     const rep = cyState.lastRep;
     document.getElementById("tel-dot").className = `dot ${rep.certified_safe ? "" : "bad"}`;
     document.getElementById("tel-text").textContent =
-      `Rust WASM \u00B7 IEC 60853-2 \u00B7 ${rep.certified_safe ? "Certified Safe" : "Over Limit"} \u00B7 ${rep.elapsed_ms.toFixed(0)} ms`;
+      `IEC 60853-2 \u00B7 ${rep.certified_safe ? "Pass" : "Over " + cyState.tmax + "\u00B0C"} (${rep.peak_temp_upper_bound_c.toFixed(1)}\u00B0C)`;
   }
 }
 
@@ -2047,8 +2047,8 @@ function tempFillColor(tempC, tmax) {
 }
 
 function formatStatusLabel(st) {
-  if (st === "PROVEN_OPTIMAL") return "Proven Optimal";
-  if (st === "CERTIFIED_GAP") return "Certified Gap";
+  if (st === "PROVEN_OPTIMAL") return "Optimal";
+  if (st === "CERTIFIED_GAP") return "Best Found";
   if (st === "INFEASIBLE") return "Infeasible";
   return st;
 }
@@ -2192,8 +2192,8 @@ function applyDuctBankSolution(prob, sol, seq) {
     const lastS = seq.per_circuit[seq.per_circuit.length - 1].slot_id;
     document.getElementById("db-seq-title").innerHTML =
       seq.per_circuit.length === 1
-        ? `Row-Order Placement (${firstS})`
-        : `Row-Order Placement (${firstS} &rarr; ${lastS})`;
+        ? `Sequential Placement (${firstS})`
+        : `Sequential Placement (${firstS} &rarr; ${lastS})`;
   }
 
   if (sol.status === "INFEASIBLE") {
@@ -2207,7 +2207,7 @@ function applyDuctBankSolution(prob, sol, seq) {
     ampEl.textContent = "--";
     marginEl.textContent = "--";
     stEl.textContent = "Infeasible";
-    perfEl.textContent = `${sol.nodes_explored} nodes \u00B7 ${sol.elapsed_ms.toFixed(1)} ms`;
+    perfEl.textContent = `${sol.nodes_explored} layouts checked`;
   } else {
     const pass = sol.peak_temp_c <= dbState.tmax + 1e-6;
     const stLabel = formatStatusLabel(sol.status);
@@ -2222,7 +2222,7 @@ function applyDuctBankSolution(prob, sol, seq) {
       seqEl.textContent = `${seq.peak_temp_c.toFixed(2)} \u00B0C`;
       seqEl.className = `kpi-val ${seqPass ? "" : "txt-bad"}`;
       const diff = sol.peak_temp_c - seq.peak_temp_c;
-      deltaEl.textContent = `${diff <= 0 ? "" : "+"}${diff.toFixed(2)} \u00B0C from slot permutation`;
+      deltaEl.textContent = `${diff <= 0 ? "" : "+"}${diff.toFixed(2)} \u00B0C vs. sequential`;
       document.getElementById("db-seq-tag").textContent =
         `Peak ${seq.peak_temp_c.toFixed(2)} \u00B0C (${seqPass ? "Pass" : "Over " + dbState.tmax + "\u00B0C"})`;
     } else {
@@ -2245,17 +2245,14 @@ function applyDuctBankSolution(prob, sol, seq) {
       }
     }
     ampEl.textContent = Number.isFinite(limRated) ? `${limRated.toFixed(0)} A` : "--";
-    marginEl.textContent = `${sol.min_ampacity_margin.toFixed(3)}x min margin (${limId})`;
+    marginEl.textContent = `${sol.min_ampacity_margin.toFixed(2)}x min margin (${limId})`;
     stEl.textContent = stLabel;
-    const gapNote = (sol.status === "CERTIFIED_GAP" && Number.isFinite(sol.optimality_gap_c))
-      ? ` \u00B7 gap\u2264${sol.optimality_gap_c.toFixed(2)}\u00B0C`
-      : ` \u00B7 \u03B5=${sol.higham_f64_error_bound_c.toExponential(1)}\u00B0C`;
-    perfEl.textContent = `${sol.nodes_explored.toLocaleString()} nodes \u00B7 ${sol.elapsed_ms.toFixed(1)} ms${gapNote}`;
+    perfEl.textContent = `${sol.nodes_explored.toLocaleString()} layouts checked`;
 
     if (activeTabIdx === 0) {
       document.getElementById("tel-dot").className = `dot ${pass ? "" : "bad"}`;
       document.getElementById("tel-text").textContent =
-        `Rust WASM \u00B7 IEC 60287 \u00B7 ${stLabel} \u00B7 ${sol.elapsed_ms.toFixed(1)} ms`;
+        `IEC 60287 \u00B7 ${pass ? "Pass" : "Over " + dbState.tmax + "\u00B0C"} (${sol.peak_temp_c.toFixed(1)}\u00B0C)`;
     }
   }
 
@@ -2530,7 +2527,7 @@ function syncCyDomFromState() {
   if (activeC) {
     const pk = Math.max(0, ...activeC.profile);
     document.getElementById("cy-peak-amps").value = String(Math.round(pk));
-    document.getElementById("cy-source-badge").textContent = activeC.sourceTag || "24h Sculpted";
+    document.getElementById("cy-source-badge").textContent = activeC.sourceTag || "Custom 24h";
     document.getElementById("cy-cable-size").value = activeC.sizeKey || cyState.cableSize;
   }
 }
@@ -2749,7 +2746,7 @@ function renderSculptorBars(hoverHour = null) {
     }
     prevHour = hour;
     prevAmps = amps;
-    c.sourceTag = "24h Sculpted";
+    c.sourceTag = "Custom 24h";
     document.getElementById("cy-source-badge").textContent = c.sourceTag;
     document.getElementById("cy-peak-amps").value = String(Math.round(Math.max(0, ...prof)));
     clearCyPresetActive();
@@ -2983,7 +2980,7 @@ function buildCyProblem(depthOverride, subintervalsOverride, sizeOverrideForActi
   };
 }
 
-// Scan standard NEC sizes for the active circuit inside compiled Rust WASM (`cyclic-thermal`)
+// Scan standard NEC sizes for the active circuit
 function renderCyclicSizingStrip() {
   const cIdx = cyState.activeCircuitIdx;
   const activeC = cyState.circuits[cIdx];
@@ -3046,8 +3043,8 @@ function renderCyclicSizingStrip() {
       ? "Upsize Duct"
       : (saved > 0 ? `Saves ${saved} size${saved > 1 ? "s" : ""}` : "IEC 60853-2");
     cySub.textContent = minCyclicCab
-      ? `Cyclic UB ${cyPick.tempC.toFixed(1)}\u00B0C across full soil box`
-      : `Cyclic UB ${cyPick.tempC.toFixed(1)}\u00B0C (>40% fill in ${cyState.conduit}" duct)`;
+      ? `Peak ${cyPick.tempC.toFixed(1)}\u00B0C at \u03C1=${cyState.rhoMax.toFixed(2)}`
+      : `Peak ${cyPick.tempC.toFixed(1)}\u00B0C (>40% fill in ${cyState.conduit}" duct)`;
   } else {
     cyMain.textContent = `Parallel sets req.`;
     cyTag.className = "badge bad";
@@ -3131,9 +3128,9 @@ function draw24hSvg(prob, rep) {
     legendSvg = `
       <g transform="translate(${padL + 10}, ${H - padB - 13})">
         <line x1="0" y1="0" x2="14" y2="0" stroke="${ubStroke}" stroke-width="2.2" />
-        <text class="halo" x="19" y="3.5" fill="#1d1d1f" font-family="var(--font-sans)" font-weight="500" font-size="9.5">${lim.circuit_id} UB</text>
+        <text class="halo" x="19" y="3.5" fill="#1d1d1f" font-family="var(--font-sans)" font-weight="500" font-size="9.5">${lim.circuit_id}</text>
         <line x1="88" y1="0" x2="102" y2="0" stroke="#6e6e73" stroke-width="1.6" stroke-dasharray="3.5 3.5" />
-        <text class="halo" x="107" y="3.5" fill="#6e6e73" font-family="var(--font-sans)" font-weight="500" font-size="9.5">${other.circuit_id} UB</text>
+        <text class="halo" x="107" y="3.5" fill="#6e6e73" font-family="var(--font-sans)" font-weight="500" font-size="9.5">${other.circuit_id}</text>
       </g>`;
   }
 
@@ -3273,8 +3270,8 @@ function drawDepthParadoxSvg() {
 
       <text class="halo" x="${padL + 7}" y="${limEndLblY.toFixed(1)}" fill="#d70015" font-family="var(--font-sans)" font-weight="600" font-size="9.5">Limit ${cyState.tmax}&deg;C</text>
       <text class="halo" id="cy-depth-xtag" x="${depthTagX.toFixed(1)}" y="${padT - 7}" text-anchor="middle" fill="#0071e3" font-family="var(--font-mono)" font-weight="600" font-size="9">y = ${cyState.depth.toFixed(2)} m</text>
-      <text class="halo" x="${W - padR - 7}" y="${stEndLblY.toFixed(1)}" text-anchor="end" fill="#515154" font-family="var(--font-sans)" font-weight="500" font-size="9.5">Steady (NEC LF = 1.0)</text>
-      <text class="halo" x="${W - padR - 7}" y="${cycLblY.toFixed(1)}" text-anchor="end" fill="#0071e3" font-family="var(--font-sans)" font-weight="600" font-size="9.5">Certified Cyclic UB</text>
+      <text class="halo" x="${W - padR - 7}" y="${stEndLblY.toFixed(1)}" text-anchor="end" fill="#515154" font-family="var(--font-sans)" font-weight="500" font-size="9.5">Continuous (LF = 1.0)</text>
+      <text class="halo" x="${W - padR - 7}" y="${cycLblY.toFixed(1)}" text-anchor="end" fill="#0071e3" font-family="var(--font-sans)" font-weight="600" font-size="9.5">Cyclic Peak</text>
     </svg>`;
 }
 
@@ -3304,15 +3301,15 @@ function renderCyclic(fastPreview = false) {
   pkEl.textContent = `${rep.peak_temp_upper_bound_c.toFixed(2)} \u00B0C`;
   pkEl.className = `kpi-val ${rep.certified_safe ? "txt-ok" : "txt-bad"}`;
   safeEl.textContent = rep.certified_safe
-    ? `Certified safe (\u2264 ${cyState.tmax}\u00B0C across soil box)`
-    : `Exceeds ${cyState.tmax}\u00B0C in dry soil corner`;
+    ? `Within ${cyState.tmax}\u00B0C limit (dry soil)`
+    : `Exceeds ${cyState.tmax}\u00B0C in dry soil`;
 
   const stPass = rep.steady_state_worst_temp_c <= cyState.tmax;
   const stEl = document.getElementById("cy-kpi-steady");
   stEl.textContent = `${rep.steady_state_worst_temp_c.toFixed(2)} \u00B0C`;
   stEl.className = `kpi-val ${stPass ? "" : "txt-bad"}`;
   document.getElementById("cy-kpi-steady-sub").textContent =
-    `\u2212${rep.cyclic_temp_credit_c.toFixed(2)} \u00B0C soil heat-sponge credit`;
+    `\u2212${rep.cyclic_temp_credit_c.toFixed(2)} \u00B0C cyclic margin`;
 
   cyState.lastProb = prob;
   cyState.lastRep = rep;
@@ -3324,19 +3321,19 @@ function renderCyclic(fastPreview = false) {
   document.getElementById("cy-kpi-corner").textContent =
     `${settleDaysMin.toFixed(0)}..${settleDaysMax.toFixed(0)} d`;
   document.getElementById("cy-kpi-err").textContent =
-    `2L\u00B2/\u03B4 settle \u00B7 worst \u03C1=${rep.worst_case_corner.rho_soil_km_per_w.toFixed(2)}, \u03B4=${(rep.worst_case_corner.diffusivity_m2_per_s * 1e7).toFixed(1)}e-7`;
+    `t \u2248 2L\u00B2/\u03B4 \u00B7 dry \u03C1 = ${rep.worst_case_corner.rho_soil_km_per_w.toFixed(2)} K\u00B7m/W`;
 
   document.getElementById("cy-tau-readout").textContent =
-    `2y\u00B2/\u03B4 \u2248 ${settleDaysMin.toFixed(0)}..${settleDaysMax.toFixed(0)} days`;
-  document.getElementById("cy-hover-readout").textContent = "Band: [\u03C1 min .. \u03C1 max]";
+    `Settling: ${settleDaysMin.toFixed(0)}..${settleDaysMax.toFixed(0)} days`;
+  document.getElementById("cy-hover-readout").textContent = "Moist to dry soil band";
 
   document.getElementById("cy-perf-meta").textContent =
-    `Telescoping \u221E-horizon bound \u00B7 \u03B5=${rep.higham_f64_error_bound_c.toExponential(1)}\u00B0C \u00B7 ${rep.elapsed_ms.toFixed(0)} ms`;
+    `IEC 60853-2 \u00B7 \u03C1 = ${cyState.rhoMin.toFixed(2)}..${cyState.rhoMax.toFixed(2)} K\u00B7m/W`;
 
   if (activeTabIdx === 1) {
     document.getElementById("tel-dot").className = `dot ${rep.certified_safe ? "" : "bad"}`;
     document.getElementById("tel-text").textContent =
-      `Rust WASM \u00B7 IEC 60853-2 \u00B7 ${rep.certified_safe ? "Certified Safe" : "Over Limit"} \u00B7 ${rep.elapsed_ms.toFixed(0)} ms`;
+      `IEC 60853-2 \u00B7 ${rep.certified_safe ? "Pass" : "Over " + cyState.tmax + "\u00B0C"} (${rep.peak_temp_upper_bound_c.toFixed(1)}\u00B0C)`;
   }
 
   document.getElementById("cy-svg-24h").innerHTML = draw24hSvg(prob, rep);
@@ -3580,7 +3577,7 @@ function bind24hHover(prob, rep) {
   });
   svg.addEventListener("pointerleave", () => {
     xhair.style.display = "none";
-    readout.textContent = "Band: [\u03C1 min .. \u03C1 max]";
+    readout.textContent = "Moist to dry soil band";
   });
 }
 
@@ -3639,11 +3636,11 @@ function bootThermalWorkbench() {
 const __wasmReady = initThermalWasm().then(() => {
   bootThermalWorkbench();
 }).catch((err) => {
-  console.error("Failed to initialize Rust WASM thermal engine:", err);
+  console.error("Failed to initialize thermal solver:", err);
   const dot = document.getElementById("tel-dot");
   const tel = document.getElementById("tel-text");
   if (dot) dot.className = "dot bad";
-  if (tel) tel.textContent = "WASM Init Error";
+  if (tel) tel.textContent = "Load Error";
 });
 if (typeof globalThis !== "undefined") {
   globalThis.__wasmReady = __wasmReady;
