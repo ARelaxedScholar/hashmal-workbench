@@ -5,10 +5,12 @@ from __future__ import annotations
 
 import json
 import pathlib
+import sys
 import tempfile
 import unittest
 from unittest import mock
 
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import fetch_market_prices as fmp
 
 
