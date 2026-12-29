@@ -90,7 +90,7 @@ class TestFetchMarketPrices(unittest.TestCase):
             "blsPvcConduitPpi": 179.57,
             "blsConcretePpi": 397.34,
             "asOfDates": {},
-            "overrides": {"wire:cu:500:xhhw2": 12.5, "zero_override": 0.0},
+            "overrides": {"wire:cu:500:xhhw2": 12.5},
         }
         base["snapshotId"] = fmp.compute_snapshot_hash(base)
         fmp.validate_snapshot(base)
@@ -103,8 +103,8 @@ class TestFetchMarketPrices(unittest.TestCase):
             with self.assertRaises(ValueError, msg=f"Expected rejection for comexCuUsdPerLb={bad_val!r}"):
                 fmp.validate_snapshot(bad_snap)
 
-        # Invalid override values (bool, NaN, inf, negative, non-numeric) MUST be rejected
-        for bad_ovr in (True, False, float("nan"), float("inf"), float("-inf"), -0.01):
+        # Invalid override values (bool, NaN, inf, zero, negative, non-numeric) MUST be rejected
+        for bad_ovr in (True, False, float("nan"), float("inf"), float("-inf"), 0.0, -0.01):
             bad_snap = dict(base)
             bad_snap["overrides"] = {"wire:cu:500:xhhw2": bad_ovr}
             bad_snap["snapshotId"] = fmp.compute_snapshot_hash(bad_snap)

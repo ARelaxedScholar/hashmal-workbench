@@ -117,10 +117,10 @@ def validate_snapshot(snapshot: dict[str, Any]) -> None:
                 isinstance(v, bool)
                 or not isinstance(v, (int, float))
                 or not math.isfinite(float(v))
-                or float(v) < 0.0
+                or float(v) <= 0.0
             ):
                 raise ValueError(
-                    f"Override {k}={v} must be a finite non-negative number"
+                    f"Override {k}={v} must be a finite number > 0"
                 )
 
     expected_hash = compute_snapshot_hash(snapshot)
