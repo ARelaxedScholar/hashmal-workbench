@@ -1,0 +1,28 @@
+{
+  "schemaVersion": "1.0.0",
+  "snapshotId": "14f5a3f7c5c2cf5a0a1faaab4dd5afaaf1add401293b78029cb48eeee2e8340b",
+  "timestampUtc": "2027-01-01T20:42:16Z",
+  "comexCuUsdPerLb": 6.026,
+  "comexAlUsdPerLb": 1.15564,
+  "blsSteelConduitPpi": 398.508,
+  "blsPvcConduitPpi": 179.573,
+  "blsConcretePpi": 397.341,
+  "sourceUrls": {
+    "comex_cu": "https://query1.finance.yahoo.com/v8/finance/chart/HG=F?range=5d&interval=1d",
+    "comex_al": "https://query1.finance.yahoo.com/v8/finance/chart/ALI=F?range=5d&interval=1d",
+    "bls_ppi": "https://api.bls.gov/publicAPI/v2/timeseries/data/"
+  },
+  "asOfDates": {
+    "WPU07210603": "2026-11",
+    "WPU101705": "2026-11",
+    "WPU1333": "2026-11",
+    "comex_al": "2026-12-31",
+    "comex_cu": "2026-12-31"
+  },
+  "overrides": {},
+  "feedStatus": {
+    "comex_cu": "live",
+    "comex_al": "live",
+    "bls_ppi": "live"
+  }
+}

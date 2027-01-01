@@ -1,8 +1,8 @@
 {
   "schemaVersion": "1.0.0",
-  "snapshotId": "b2f2addfd103e6ca9a79393fd56977d55fcbf65efde349437374db0c9dc80fd0",
-  "timestampUtc": "2026-12-31T20:27:09Z",
-  "comexCuUsdPerLb": 6.035,
+  "snapshotId": "14f5a3f7c5c2cf5a0a1faaab4dd5afaaf1add401293b78029cb48eeee2e8340b",
+  "timestampUtc": "2027-01-01T20:42:16Z",
+  "comexCuUsdPerLb": 6.026,
   "comexAlUsdPerLb": 1.15564,
   "blsSteelConduitPpi": 398.508,
   "blsPvcConduitPpi": 179.573,
